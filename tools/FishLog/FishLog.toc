@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Fish Log
+## Notes: Records what you fish up, where, and from which pool. Type /fishlog for a summary.
+## Version: 1.0
+## SavedVariables: FishLogDB
+
+FishLog.lua
