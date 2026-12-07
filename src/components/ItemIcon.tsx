@@ -1,4 +1,5 @@
 import { iconUrl, wowheadUrl } from '../data/wowhead'
+import { useLang } from '../i18n/useLang'
 
 /** Wowhead icon for an item name. Renders nothing if the item has no known icon. */
 export function ItemIcon({ name, large = false }: { name: string; large?: boolean }) {
@@ -17,11 +18,12 @@ export function ItemIcon({ name, large = false }: { name: string; large?: boolea
 }
 
 export function WowheadLink({ name }: { name: string }) {
-  const href = wowheadUrl(name)
+  const { lang, t } = useLang()
+  const href = wowheadUrl(name, lang)
   if (!href) return null
   return (
     <a className="wowhead" href={href} target="_blank" rel="noreferrer">
-      View on Wowhead ↗
+      {t.viewOnWowhead}
     </a>
   )
 }

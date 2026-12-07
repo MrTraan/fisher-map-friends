@@ -125,7 +125,8 @@ export function iconUrl(name: string, size: 'small' | 'medium' | 'large' = 'medi
   return entry ? `https://wow.zamimg.com/images/wow/icons/${size}/${entry[1]}.jpg` : null
 }
 
-export function wowheadUrl(name: string) {
+/** The item's Wowhead Forever page, in French with lang 'fr'. */
+export function wowheadUrl(name: string, lang: 'en' | 'fr' = 'en') {
   const entry = WOWHEAD[name]
-  return entry ? `https://www.wowhead.com/forever/item=${entry[0]}` : null
+  return entry ? `https://www.wowhead.com/forever${lang === 'fr' ? '/fr' : ''}/item=${entry[0]}` : null
 }

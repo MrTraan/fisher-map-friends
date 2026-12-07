@@ -138,6 +138,7 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap:
 .mode-toggle button + button { border-left: none; }
 .mode-toggle button:last-of-type { border-radius: 0 8px 8px 0; }
 .mode-toggle button[aria-pressed='true'] { background: var(--accent); color: #1a1a1a; border-color: var(--accent); }
+.lang-toggle { margin-left: auto; }
 
 .off-map { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 0.85rem; color: var(--muted); }
 .off-map-zone {

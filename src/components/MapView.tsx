@@ -1,4 +1,7 @@
+import { CONTINENT_ART } from '../data/mapArt'
 import { ZONES } from '../data/zones'
+import { useLang } from '../i18n/useLang'
+import { continentName, zoneName } from '../i18n/names'
 import { tierIndex, type MapProps } from './mapShared'
 
 const CELL_W = 124
@@ -11,16 +14,20 @@ const HEIGHT = TOP + 8 * CELL_H
 
 /** Schematic fallback map: zones as tiles in roughly their geographic position. */
 export function MapView({ highlighted, dimOthers, selectedZone, skill, onSelect }: MapProps) {
+  const { lang, t } = useLang()
   return (
-    <svg className="map" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="Schematic map of Azeroth">
-      <text className="continent" x={2 * CELL_W} y={20} textAnchor="middle">Kalimdor</text>
-      <text className="continent" x={EK_X + 2 * CELL_W} y={20} textAnchor="middle">Eastern Kingdoms</text>
+    <svg className="map" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={t.schematicMap}>
+      <text className="continent" x={2 * CELL_W} y={20} textAnchor="middle">{continentName('kalimdor', CONTINENT_ART.kalimdor.name, lang)}</text>
+      <text className="continent" x={EK_X + 2 * CELL_W} y={20} textAnchor="middle">
+        {continentName('eastern-kingdoms', CONTINENT_ART['eastern-kingdoms'].name, lang)}
+      </text>
       {ZONES.map((z) => {
         if (!z.grid) return null
         const x =(z.continent === 'kalimdor' ? 0 : EK_X) + z.grid.c * CELL_W + GAP / 2
         const y = TOP + z.grid.r * CELL_H + GAP / 2
         const w = z.grid.w * CELL_W - GAP
         const h = z.grid.h * CELL_H - GAP
+        const name = zoneName(z, lang)
         const locked = skill !== null && skill < z.minSkill
         const cls = [
           'zone',
@@ -35,7 +42,7 @@ export function MapView({ highlighted, dimOthers, selectedZone, skill, onSelect 
             className={cls}
             tabIndex={0}
             role="button"
-            aria-label={`${z.name}, skill ${z.minSkill} to cast`}
+            aria-label={t.zoneLabel(name, z.minSkill)}
             onClick={() => onSelect(z.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -45,9 +52,9 @@ export function MapView({ highlighted, dimOthers, selectedZone, skill, onSelect 
             }}
           >
             <rect x={x} y={y} width={w} height={h} rx={8} />
-            <text className="zone-name" x={x + w / 2} y={y + h / 2 - 3} textAnchor="middle">{z.name}</text>
+            <text className="zone-name" x={x + w / 2} y={y + h / 2 - 3} textAnchor="middle">{name}</text>
             <text className="zone-skill" x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle">
-              {locked ? `needs ${z.minSkill}` : `${z.minSkill} / ${z.noGetawaySkill}`}
+              {locked ? t.needs(z.minSkill) : `${z.minSkill} / ${z.noGetawaySkill}`}
             </text>
           </g>
         )

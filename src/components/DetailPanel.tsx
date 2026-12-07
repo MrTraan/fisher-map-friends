@@ -1,6 +1,8 @@
 import { CONTAINERS } from '../data/containers'
 import type { Report } from '../data/reports'
 import type { Container, Zone } from '../data/types'
+import { useLang } from '../i18n/useLang'
+import { containerKind, containerNote, fishNote, itemName, poolName, poolNote, zoneName, zoneNote } from '../i18n/names'
 import { ItemIcon, WowheadLink } from './ItemIcon'
 import {
   containerById,
@@ -22,23 +24,16 @@ interface Props {
   onSelect: (s: Selection) => void
 }
 
-/** Share of a zone's catches, e.g. "62%", "0.4%" or "under 0.1%". */
-function shareText([catches, total]: Report) {
-  const pct = (100 * catches) / total
-  if (pct >= 1) return `${Math.round(pct)}%`
-  if (pct >= 0.1) return `${pct.toFixed(1)}%`
-  return 'under 0.1%'
-}
-
 /** How well a catch is backed: Wowhead's Forever reports, or Classic data only. */
-function reportsLabel(reports: Report | undefined) {
-  if (reports === undefined) return 'Classic data, not confirmed in Forever'
-  const [catches] = reports
-  return `${catches.toLocaleString('en')} ${catches === 1 ? 'catch' : 'catches'}${catches < 10 ? ' (few)' : ''} · ${shareText(reports)} of all catches here`
+function ReportsLabel({ reports }: { reports: Report | undefined }) {
+  const { lang, t } = useLang()
+  if (reports === undefined) return t.classicOnly
+  const [catches, total] = reports
+  return t.reports(catches, (100 * catches) / total, lang)
 }
 
-/** Item name behind a selection, used to find its icon. Zones have none. */
-function itemName(sel: Selection): string | undefined {
+/** Item name behind a selection (its English name in the data), used to find its icon. Zones have none. */
+function itemKey(sel: Selection): string | undefined {
   switch (sel.type) {
     case 'fish':
       return fishById.get(sel.id)?.name
@@ -51,46 +46,50 @@ function itemName(sel: Selection): string | undefined {
   }
 }
 
-function Link({ to, onSelect, children }: { to: Selection; onSelect: Props['onSelect']; children: React.ReactNode }) {
-  const name = itemName(to)
+/** A link to a fish, container, item or zone, showing its name in the chosen language. */
+function Link({ to, onSelect }: { to: Selection; onSelect: Props['onSelect'] }) {
+  const { lang } = useLang()
+  const key = itemKey(to)
+  const zone = to.type === 'zone' ? zoneById.get(to.id) : undefined
   return (
     <button type="button" className="link" onClick={() => onSelect(to)}>
-      {name && <ItemIcon name={name} />}
-      {children}
+      {key && <ItemIcon name={key} />}
+      {key ? itemName(key, lang) : zone ? zoneName(zone, lang) : null}
     </button>
   )
 }
 
+/** An item's name as a heading, with its icon and Wowhead link. `name` is its English name. */
 function Title({ name }: { name: string }) {
+  const { lang } = useLang()
   return (
     <>
       <h2 className="title">
         <ItemIcon name={name} large />
-        {name}
+        {itemName(name, lang)}
       </h2>
       <WowheadLink name={name} />
     </>
   )
 }
 
-function skillText(z: Zone) {
-  return `cast at ${z.minSkill}, no getaways at ${z.noGetawaySkill}${z.skillEstimated ? ' (estimated)' : ''}`
-}
-
 /** Zones for a fish or container. With `reports`, the most reported zones come first. */
 function ZoneList({ zones, onSelect, reports }: { zones: Zone[]; onSelect: Props['onSelect']; reports?: (z: Zone) => Report | undefined }) {
-  if (zones.length === 0) return <p className="muted">No catches reported in WoW Forever yet.</p>
+  const { lang, t } = useLang()
+  if (zones.length === 0) return <p className="muted">{t.noReports}</p>
   const count = (z: Zone) => reports?.(z)?.[0] ?? -1
   const sorted = [...zones].sort((a, b) =>
-    reports ? count(b) - count(a) || a.minSkill - b.minSkill : a.minSkill - b.minSkill || a.name.localeCompare(b.name),
+    reports
+      ? count(b) - count(a) || a.minSkill - b.minSkill
+      : a.minSkill - b.minSkill || zoneName(a, lang).localeCompare(zoneName(b, lang), lang),
   )
   return (
     <ul className="rows">
       {sorted.map((z) => (
         <li key={z.id}>
-          <Link to={{ type: 'zone', id: z.id }} onSelect={onSelect}>{z.name}</Link>
-          {reports && <span className="muted"> · {reportsLabel(reports(z))}</span>}
-          <div className="muted small">{skillText(z)}</div>
+          <Link to={{ type: 'zone', id: z.id }} onSelect={onSelect} />
+          {reports && <span className="muted"> · <ReportsLabel reports={reports(z)} /></span>}
+          <div className="muted small">{t.skillShort(z.minSkill, z.noGetawaySkill, z.skillEstimated)}</div>
         </li>
       ))}
     </ul>
@@ -102,7 +101,7 @@ function Contents({ c, onSelect }: { c: Container; onSelect: Props['onSelect'] }
     <ul className="chips">
       {c.contents.map((name) => (
         <li key={name}>
-          <Link to={{ type: 'loot', name }} onSelect={onSelect}>{name}</Link>
+          <Link to={{ type: 'loot', name }} onSelect={onSelect} />
         </li>
       ))}
     </ul>
@@ -110,27 +109,29 @@ function Contents({ c, onSelect }: { c: Container; onSelect: Props['onSelect'] }
 }
 
 function ZoneDetail({ zone, onSelect }: { zone: Zone; onSelect: Props['onSelect'] }) {
+  const { lang, t } = useLang()
   const catches = fishForZone(zone.id)
   const containers = containersForZone(zone.id)
   const pools = poolsForZone(zone.id)
+  const [beforeCast, beforeNoGetaway, after] = t.zoneSkill(zone.skillEstimated)
+  const note = zoneNote(zone, lang)
   return (
     <>
-      <p className="kind">{zone.isNew ? 'Zone · new in Forever' : 'Zone'}</p>
-      <h2>{zone.name}</h2>
+      <p className="kind">{zone.isNew ? t.zoneNew : t.zone}</p>
+      <h2>{zoneName(zone, lang)}</h2>
       <p>
-        Skill <strong>{zone.minSkill}</strong> to cast, <strong>{zone.noGetawaySkill}</strong> for no getaways
-        {zone.skillEstimated ? ' (estimated from the fish caught here)' : ''}.
+        {beforeCast}<strong>{zone.minSkill}</strong>{beforeNoGetaway}<strong>{zone.noGetawaySkill}</strong>{after}
       </p>
-      {zone.note && <p className="muted">{zone.note}</p>}
+      {note && <p className="muted">{note}</p>}
 
       <section>
-        <h3>Fish</h3>
-        {catches.length === 0 && <p className="muted">No catch recorded yet.</p>}
+        <h3>{t.fishHeading}</h3>
+        {catches.length === 0 && <p className="muted">{t.noCatch}</p>}
         <ul className="rows">
           {catches.map(({ fish, reports }) => (
             <li key={fish.id}>
-              <Link to={{ type: 'fish', id: fish.id }} onSelect={onSelect}>{fish.name}</Link>
-              <span className="muted small"> · {reportsLabel(reports)}</span>
+              <Link to={{ type: 'fish', id: fish.id }} onSelect={onSelect} />
+              <span className="muted small"> · <ReportsLabel reports={reports} /></span>
             </li>
           ))}
         </ul>
@@ -138,26 +139,29 @@ function ZoneDetail({ zone, onSelect }: { zone: Zone; onSelect: Props['onSelect'
 
       {pools.length > 0 && (
         <section>
-          <h3>Pools (Classic data)</h3>
+          <h3>{t.poolsHeading}</h3>
           <ul className="rows">
-            {pools.map((p) => (
-              <li key={p.id}>
-                {p.name}
-                <span className="muted"> · {p.loot.join(', ')}{p.note ? ` · ${p.note}` : ''}</span>
-              </li>
-            ))}
+            {pools.map((p) => {
+              const note = poolNote(p, lang)
+              return (
+                <li key={p.id}>
+                  {poolName(p, lang)}
+                  <span className="muted"> · {p.loot.map((n) => itemName(n, lang)).join(', ')}{note ? ` · ${note}` : ''}</span>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
 
       {containers.length > 0 && (
         <section>
-          <h3>Crates, chests and bloated fish</h3>
+          <h3>{t.containersHeading}</h3>
           {containers.map((c) => (
             <div key={c.id} className="container-card">
-              <Link to={{ type: 'container', id: c.id }} onSelect={onSelect}>{c.name}</Link>
+              <Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />
               <span className="muted small">
-                {' '}· {c.kind} · {reportsLabel(containerReports(c.id, zone.id))}
+                {' '}· {containerKind(c, lang)} · <ReportsLabel reports={containerReports(c.id, zone.id)} />
               </span>
               <Contents c={c} onSelect={onSelect} />
             </div>
@@ -169,32 +173,34 @@ function ZoneDetail({ zone, onSelect }: { zone: Zone; onSelect: Props['onSelect'
 }
 
 function FishDetail({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
+  const { lang, t } = useLang()
   const fish = fishById.get(id)
   if (!fish) return null
   const zones = zonesForFish(id)
   const opens = CONTAINERS.find((c) => c.name === fish.name)
   const bloated = CONTAINERS.filter((c) => c.withFish === id)
+  const note = fishNote(fish, lang)
   return (
     <>
-      <p className="kind">Fish</p>
+      <p className="kind">{t.fish}</p>
       <Title name={fish.name} />
-      {fish.note && <p>{fish.note}</p>}
+      {note && <p>{note}</p>}
       {opens && (
         <section>
-          <h3>Can contain</h3>
+          <h3>{t.canContain}</h3>
           <Contents c={opens} onSelect={onSelect} />
         </section>
       )}
       <section>
-        <h3>Where to catch it ({zones.length} zones)</h3>
+        <h3>{t.whereToCatch(zones.length)}</h3>
         <ZoneList zones={zones} onSelect={onSelect} reports={(z) => fishReports(id, z.id)} />
       </section>
       {bloated.length > 0 && (
         <section>
-          <h3>Rare bloated version</h3>
+          <h3>{t.bloatedHeading}</h3>
           {bloated.map((c) => (
             <div key={c.id} className="container-card">
-              <Link to={{ type: 'container', id: c.id }} onSelect={onSelect}>{c.name}</Link>
+              <Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />
               <Contents c={c} onSelect={onSelect} />
             </div>
           ))}
@@ -205,26 +211,30 @@ function FishDetail({ id, onSelect }: { id: string; onSelect: Props['onSelect'] 
 }
 
 function ContainerDetail({ id, onSelect }: { id: string; onSelect: Props['onSelect'] }) {
+  const { lang, t } = useLang()
   const c = containerById.get(id)
   if (!c) return null
   const zones = zonesForContainer(c)
+  const note = containerNote(c, lang)
+  const [before, after] = t.rareCatchWith
   return (
     <>
-      <p className="kind">{c.kind}</p>
+      <p className="kind">{containerKind(c, lang)}</p>
       <Title name={c.name} />
-      {c.note && <p>{c.note}</p>}
+      {note && <p>{note}</p>}
       {c.withFish && (
         <p>
-          A rare catch wherever you catch{' '}
-          <Link to={{ type: 'fish', id: c.withFish }} onSelect={onSelect}>{fishById.get(c.withFish)?.name}</Link>.
+          {before}
+          <Link to={{ type: 'fish', id: c.withFish }} onSelect={onSelect} />
+          {after}
         </p>
       )}
       <section>
-        <h3>Can contain (Classic data)</h3>
+        <h3>{t.canContainClassic}</h3>
         <Contents c={c} onSelect={onSelect} />
       </section>
       <section>
-        <h3>Where to fish it up ({zones.length} zones)</h3>
+        <h3>{t.whereToFish(zones.length)}</h3>
         <ZoneList
           zones={zones}
           onSelect={onSelect}
@@ -236,22 +246,27 @@ function ContainerDetail({ id, onSelect }: { id: string; onSelect: Props['onSele
 }
 
 function LootDetail({ name, onSelect }: { name: string; onSelect: Props['onSelect'] }) {
+  const { lang, t } = useLang()
   const { containers, pools } = sourcesForLoot(name)
+  const fishName = (fishId: string) => {
+    const fish = fishById.get(fishId)
+    return fish ? itemName(fish.name, lang) : ''
+  }
   return (
     <>
-      <p className="kind">Loot</p>
+      <p className="kind">{t.loot}</p>
       <Title name={name} />
       {containers.length > 0 && (
         <section>
-          <h3>Found inside</h3>
+          <h3>{t.foundInside}</h3>
           <ul className="rows">
             {containers.map((c) => (
               <li key={c.id}>
-                <Link to={{ type: 'container', id: c.id }} onSelect={onSelect}>{c.name}</Link>
+                <Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />
                 <div className="muted small">
                   {c.withFish
-                    ? `Rare catch with ${fishById.get(c.withFish)?.name}`
-                    : zonesForContainer(c).map((z) => z.name).join(', ')}
+                    ? t.rareCatchWithShort(fishName(c.withFish))
+                    : zonesForContainer(c).map((z) => zoneName(z, lang)).join(', ')}
                 </div>
               </li>
             ))}
@@ -260,16 +275,23 @@ function LootDetail({ name, onSelect }: { name: string; onSelect: Props['onSelec
       )}
       {pools.length > 0 && (
         <section>
-          <h3>Fished from pools</h3>
+          <h3>{t.fromPools}</h3>
           <ul className="rows">
-            {pools.map((p) => (
-              <li key={p.id}>
-                {p.name}
-                <div className="muted small">
-                  {p.zones.map((z) => zoneById.get(z)?.name).join(', ')}{p.note ? ` · ${p.note}` : ''}
-                </div>
-              </li>
-            ))}
+            {pools.map((p) => {
+              const note = poolNote(p, lang)
+              return (
+                <li key={p.id}>
+                  {poolName(p, lang)}
+                  <div className="muted small">
+                    {p.zones.flatMap((z) => {
+                      const zone = zoneById.get(z)
+                      return zone ? [zoneName(zone, lang)] : []
+                    }).join(', ')}
+                    {note ? ` · ${note}` : ''}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
@@ -278,14 +300,12 @@ function LootDetail({ name, onSelect }: { name: string; onSelect: Props['onSelec
 }
 
 export function DetailPanel({ selection, onSelect }: Props) {
+  const { t } = useLang()
   if (!selection) {
     return (
       <div className="empty">
-        <h2>Pick a zone or search</h2>
-        <p className="muted">
-          Click a zone to see its fish, pools and crates. Search for a fish, a crate, or an item such as
-          "Aquamarine" to light up every zone where you can get it.
-        </p>
+        <h2>{t.pickTitle}</h2>
+        <p className="muted">{t.pickText}</p>
       </div>
     )
   }

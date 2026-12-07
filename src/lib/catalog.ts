@@ -3,6 +3,7 @@ import { FISH } from '../data/fish'
 import { CONTAINER_REPORTS, FISH_REPORTS, type Report } from '../data/reports'
 import { ZONES } from '../data/zones'
 import type { Container, Fish, Zone } from '../data/types'
+import { itemName, zoneName, type Lang } from '../i18n/names'
 
 export type Selection =
   | { type: 'zone'; id: string }
@@ -82,8 +83,11 @@ export function zonesForSelection(sel: Selection | null): Set<string> {
 }
 
 export interface SearchEntry {
+  /** The name in the chosen language. */
   label: string
-  kind: 'Fish' | 'Crate or chest' | 'Loot' | 'Zone'
+  /** The English name, which a search in French also matches. */
+  english: string
+  kind: 'fish' | 'container' | 'loot' | 'zone'
   selection: Selection
 }
 
@@ -92,34 +96,46 @@ const lootNames = [
   ...new Set([...CONTAINERS.flatMap((c) => c.contents), ...POOLS.flatMap((p) => p.loot)]),
 ].filter((n) => !fishNames.has(n))
 
-const ENTRIES: SearchEntry[] = [
-  ...FISH.map((f): SearchEntry => ({ label: f.name, kind: 'Fish', selection: { type: 'fish', id: f.id } })),
-  ...CONTAINERS.filter((c) => !fishNames.has(c.name)).map(
-    (c): SearchEntry => ({ label: c.name, kind: 'Crate or chest', selection: { type: 'container', id: c.id } }),
-  ),
-  ...lootNames.map((n): SearchEntry => ({ label: n, kind: 'Loot', selection: { type: 'loot', name: n } })),
-  ...ZONES.map((z): SearchEntry => ({ label: z.name, kind: 'Zone', selection: { type: 'zone', id: z.id } })),
-]
+function entries(lang: Lang): SearchEntry[] {
+  const item = (name: string) => ({ label: itemName(name, lang), english: name })
+  return [
+    ...FISH.map((f): SearchEntry => ({ ...item(f.name), kind: 'fish', selection: { type: 'fish', id: f.id } })),
+    ...CONTAINERS.filter((c) => !fishNames.has(c.name)).map(
+      (c): SearchEntry => ({ ...item(c.name), kind: 'container', selection: { type: 'container', id: c.id } }),
+    ),
+    ...lootNames.map((n): SearchEntry => ({ ...item(n), kind: 'loot', selection: { type: 'loot', name: n } })),
+    ...ZONES.map(
+      (z): SearchEntry => ({ label: zoneName(z, lang), english: z.name, kind: 'zone', selection: { type: 'zone', id: z.id } }),
+    ),
+  ]
+}
+const ENTRIES: Record<Lang, SearchEntry[]> = { en: entries('en'), fr: entries('fr') }
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '')
+/** Lower case, without accents or punctuation: "Désolace" and "desolace" match. */
+const norm = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '')
 
-export function search(query: string, limit = 12): SearchEntry[] {
+/** Entries whose name matches every word of the query. In French, English names match too. */
+export function search(query: string, lang: Lang, limit = 12): SearchEntry[] {
   const words = norm(query).split(' ').filter(Boolean)
   if (words.length === 0) return []
-  return ENTRIES.map((e) => {
-    const label = norm(e.label)
-    if (!words.every((w) => label.includes(w))) return null
+  return ENTRIES[lang].map((e) => {
     // Prefer matches at the start of the name, then at the start of a word.
-    const score = label.startsWith(words[0]) ? 0 : label.includes(' ' + words[0]) ? 1 : 2
-    return { e, score }
+    const scores = [e.label, e.english].map((name) => {
+      const n = norm(name)
+      if (!words.every((w) => n.includes(w))) return Infinity
+      return n.startsWith(words[0]) ? 0 : n.includes(' ' + words[0]) ? 1 : 2
+    })
+    const score = Math.min(...scores)
+    return score === Infinity ? null : { e, score }
   })
     .filter((x) => x !== null)
     // On a tie, fish come first: "redgill" should find Raw Redgill before Bloated Redgill.
     .sort(
       (a, b) =>
         a.score - b.score ||
-        Number(b.e.kind === 'Fish') - Number(a.e.kind === 'Fish') ||
-        a.e.label.localeCompare(b.e.label),
+        Number(b.e.kind === 'fish') - Number(a.e.kind === 'fish') ||
+        a.e.label.localeCompare(b.e.label, lang),
     )
     .slice(0, limit)
     .map((x) => x.e)

@@ -6,6 +6,8 @@ import { TIERS, type MapProps } from './components/mapShared'
 import { CONTINENT_ART } from './data/mapArt'
 import { ZONES } from './data/zones'
 import { SearchBar } from './components/SearchBar'
+import { useLang } from './i18n/useLang'
+import { zoneName, type Lang } from './i18n/names'
 import { zonesForSelection, type Selection } from './lib/catalog'
 
 /** True once both continent images have loaded; false if either is missing. */
@@ -31,6 +33,7 @@ function useArtAvailable() {
 }
 
 export default function App() {
+  const { lang, setLang, t } = useLang()
   const [selection, setSelection] = useState<Selection | null>(null)
   const [skillText, setSkillText] = useState('')
   const artAvailable = useArtAvailable()
@@ -68,46 +71,51 @@ export default function App() {
         <h1>Fisher Map Friends</h1>
         <SearchBar onSelect={setSelection} />
         <label className="skill">
-          My fishing skill
+          {t.mySkill}
           <input
             type="number"
             min={1}
             max={450}
-            placeholder="e.g. 150"
+            placeholder={t.skillPlaceholder}
             value={skillText}
             onChange={(e) => setSkillText(e.target.value)}
           />
         </label>
+        <div className="mode-toggle lang-toggle" role="group" aria-label={t.language}>
+          {(['en', 'fr'] as Lang[]).map((l) => (
+            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
+              {l === 'en' ? 'English' : 'Français'}
+            </button>
+          ))}
+        </div>
       </header>
 
       <main>
         <div className="map-wrap">
           {artAvailable && (
-            <div className="mode-toggle" role="group" aria-label="How zones are drawn">
-              <span>Zones as</span>
+            <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
+              <span>{t.zonesAs}</span>
               {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
                 <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
-                  {m === 'glow' ? 'Glow' : m === 'shapes' ? 'Shapes' : 'Dots'}
+                  {t.modes[m]}
                 </button>
               ))}
             </div>
           )}
           {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
           <div className="legend">
-            <span>Skill for no getaways:</span>
+            <span>{t.legend}</span>
             {TIERS.map((t, i) => (
               <span key={t} className="legend-item">
                 <i className={`swatch tier-${i}`} /> {t}
               </span>
             ))}
             <span className="muted">
-              {artAvailable
-                ? 'Hover a zone for its name and "skill to cast / skill for no getaways".'
-                : 'Each zone shows "skill to cast / skill for no getaways".'}
+              {artAvailable ? t.legendHover : t.legendTiles}
             </span>
           </div>
           <div className="off-map">
-            <span>Not on the map:</span>
+            <span>{t.notOnMap}</span>
             {ZONES.filter((z) => z.continent === 'other').map((z) => (
               <button
                 key={z.id}
@@ -119,16 +127,11 @@ export default function App() {
                 ].join(' ')}
                 onClick={() => mapProps.onSelect(z.id)}
               >
-                {z.name}
+                {zoneName(z, lang)}
               </button>
             ))}
           </div>
-          <p className="muted small">
-            Where fish and crates are caught comes from the "Fished in" catch reports in Wowhead's WoW Forever
-            database.
-            Skill levels, pools and crate contents are still Classic-era data, and fish new in Forever are
-            missing.
-          </p>
+          <p className="muted small">{t.footnote}</p>
         </div>
         <aside className="panel">
           <DetailPanel selection={selection} onSelect={setSelection} />

@@ -1,12 +1,20 @@
 import { useMemo, useState } from 'react'
-import { search, type Selection } from '../lib/catalog'
+import { useLang } from '../i18n/useLang'
+import { search, type SearchEntry, type Selection } from '../lib/catalog'
 import { ItemIcon } from './ItemIcon'
 
 export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => void }) {
+  const { lang, t } = useLang()
+  const kinds: Record<SearchEntry['kind'], string> = {
+    fish: t.kindFish,
+    container: t.kindContainer,
+    loot: t.kindLoot,
+    zone: t.kindZone,
+  }
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const results = useMemo(() => search(query), [query])
+  const results = useMemo(() => search(query, lang), [query, lang])
 
   const choose = (i: number) => {
     const hit = results[i]
@@ -20,8 +28,8 @@ export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => voi
     <div className="search">
       <input
         type="search"
-        placeholder="Search a fish, crate or item…"
-        aria-label="Search a fish, crate or item"
+        placeholder={t.searchPlaceholder}
+        aria-label={t.searchPlaceholder}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
@@ -48,7 +56,7 @@ export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => voi
       />
       {open && query.trim() !== '' && (
         <ul className="results" role="listbox">
-          {results.length === 0 && <li className="none">Nothing found</li>}
+          {results.length === 0 && <li className="none">{t.nothingFound}</li>}
           {results.map((r, i) => (
             <li
               key={r.kind + r.label}
@@ -63,10 +71,10 @@ export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => voi
               onMouseEnter={() => setActive(i)}
             >
               <span className="result-label">
-                {r.kind !== 'Zone' && <ItemIcon name={r.label} />}
+                {r.kind !== 'zone' && <ItemIcon name={r.english} />}
                 {r.label}
               </span>
-              <span className="result-kind">{r.kind}</span>
+              <span className="result-kind">{kinds[r.kind]}</span>
             </li>
           ))}
         </ul>
