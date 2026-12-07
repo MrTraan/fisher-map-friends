@@ -3,7 +3,8 @@
 //   node scripts/read-fishlog.ts "<WoW folder>\_forever_\WTF\Account\<account>\SavedVariables\FishLog.lua"
 //
 // For each zone you fished in, it lists how often each item came up for you next to how
-// often Wowhead's reports say it comes up there.
+// often Wowhead's reports say it comes up there. Zones and items are matched by their game
+// IDs, so catches logged with the game in another language count the same.
 
 import { readFileSync } from 'node:fs'
 import { CONTAINERS } from '../src/data/containers.ts'
@@ -119,7 +120,8 @@ const list = (t: LuaValue | undefined): LuaTable[] =>
 
 interface Entry {
   kind: string // 'catch'; logs from older versions may also hold 'escaped' and 'missed'
-  zone: string
+  zone: string // in the game's language at the time
+  mapID?: number
   subzone?: string
   x?: number
   y?: number
@@ -150,6 +152,26 @@ const idByName = new Map(Object.entries(WOWHEAD).map(([name, [id]]) => [id, name
 const fishIdByName = new Map(FISH.map((f) => [f.name, f.id]))
 const containerIdByName = new Map(CONTAINERS.map((c) => [c.name, c.id]))
 const zoneIdByName = new Map(ZONES.map((z) => [z.name, z.id]))
+const zoneNameById = new Map(ZONES.map((z) => [z.id, z.name]))
+
+// The game's map ID (C_Map) for each zone in the app. Mount Hyjal and Zephras Isle are
+// missing until a catch there shows theirs; catches there fall back to the English zone name.
+const ZONE_BY_MAP_ID: Record<number, string> = {
+  1411: 'durotar', 1412: 'mulgore', 1413: 'barrens', 1416: 'alterac', 1417: 'arathi',
+  1420: 'tirisfal', 1421: 'silverpine', 1422: 'western-plaguelands', 1423: 'eastern-plaguelands',
+  1424: 'hillsbrad', 1425: 'hinterlands', 1426: 'dun-morogh', 1429: 'elwynn', 1430: 'deadwind-pass',
+  1431: 'duskwood', 1432: 'loch-modan', 1433: 'redridge', 1434: 'stv',
+  1435: 'swamp-of-sorrows', 1436: 'westfall', 1437: 'wetlands', 1438: 'teldrassil',
+  1439: 'darkshore', 1440: 'ashenvale', 1441: 'thousand-needles', 1442: 'stonetalon',
+  1443: 'desolace', 1444: 'feralas', 1445: 'dustwallow', 1446: 'tanaris', 1447: 'azshara',
+  1448: 'felwood', 1449: 'ungoro', 1450: 'moonglade', 1451: 'silithus', 1452: 'winterspring',
+  1453: 'stormwind', 1454: 'orgrimmar', 1455: 'ironforge', 1456: 'thunder-bluff',
+  1457: 'darnassus', 1458: 'undercity', 2548: 'riverglades',
+}
+/** The app zone a catch was in, or undefined for one outside the app's zones. */
+const appZoneOf = (e: Entry) => (e.mapID && ZONE_BY_MAP_ID[e.mapID]) || zoneIdByName.get(e.zone)
+/** What a catch is grouped by: its app zone, else its map ID, else the logged zone name. */
+const zoneKeyOf = (e: Entry) => appZoneOf(e) ?? (e.mapID ? `map ${e.mapID}` : e.zone)
 function wowheadReport(itemId: number, zoneId: string | undefined): Report | undefined {
   const name = idByName.get(itemId)
   if (!name || !zoneId) return undefined
@@ -166,19 +188,28 @@ console.log(`${catches.length} catches over ${days} day(s).\n`)
 
 // ---- Your catches next to Wowhead's, zone by zone ----
 
-const zones = [...new Set(catches.map((e) => e.zone))].sort()
-for (const zone of zones) {
-  const caught = catches.filter((e) => e.zone === zone)
+const byZone = new Map<string, Entry[]>()
+for (const e of catches) {
+  const key = zoneKeyOf(e)
+  byZone.set(key, [...(byZone.get(key) ?? []), e])
+}
+const zones = [...byZone].map(([key, caught]) => ({
+  zoneId: zoneNameById.has(key) ? key : undefined,
+  caught,
+  title: zoneNameById.get(key) ?? `${caught[caught.length - 1].zone} (not a zone in the app)`,
+}))
+for (const { zoneId, caught, title } of zones.sort((a, b) => a.title.localeCompare(b.title))) {
   const skills = caught.flatMap((e) => (e.skill === undefined ? [] : [e.skill + (e.skillBonus ?? 0)]))
-  const zoneId = zoneIdByName.get(zone)
   console.log(
-    `${zone}${zoneId ? '' : ' (not a zone in the app)'}: ${caught.length} catches` +
+    `${title}: ${caught.length} catches` +
       (skills.length ? `, skill ${Math.min(...skills)}-${Math.max(...skills)} with bonuses` : ''),
   )
+  // By item ID, named as in the app (English), else by the latest name in the log.
   const counts = new Map<number, { name: string; n: number }>()
   for (const e of caught)
     for (const item of e.items) {
       const c = counts.get(item.id) ?? { name: item.name, n: 0 }
+      c.name = idByName.get(item.id) ?? item.name
       c.n++
       counts.set(item.id, c)
     }

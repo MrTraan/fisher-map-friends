@@ -53,15 +53,93 @@ local sessionStart = time()
 --- The character a catch belongs to, as shown in the window ("Ana Smith").
 local function characterOf(e) return e.character or NOT_RECORDED end
 
---- Sorted names from a name -> count table, most first, then alphabetically.
-local function byCount(counts)
-  local names = {}
-  for name in pairs(counts) do names[#names + 1] = name end
-  table.sort(names, function(a, b)
+--- Sorted keys from a key -> count table, most first, then by the name each key shows.
+local function byCount(counts, nameOf)
+  local keys = {}
+  for key in pairs(counts) do keys[#keys + 1] = key end
+  table.sort(keys, function(a, b)
     if counts[a] ~= counts[b] then return counts[a] > counts[b] end
-    return a < b
+    return tostring(nameOf(a)) < tostring(nameOf(b))
   end)
-  return names
+  return keys
+end
+
+---------------------------------------------------------------------------
+-- Zones and items by their game IDs
+--
+-- Catches store names in the game's language at the time, so a log kept across a language
+-- change holds both "Stranglethorn Vale" and "Vallée de Strangleronce". The window groups by
+-- map ID and item ID instead, and asks the game for the names in the current language.
+---------------------------------------------------------------------------
+
+local ZONE_MAP_TYPE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
+
+local function mapInfo(mapID)
+  local info = C_Map and try(C_Map.GetMapInfo, mapID)
+  if type(info) == "table" then return info end
+end
+
+local zoneOfMap = {}
+--- The zone map a map belongs to: a cave or a town with its own map counts as its zone.
+local function zoneMapOf(mapID)
+  if zoneOfMap[mapID] == nil then
+    local id, info = mapID, mapInfo(mapID)
+    while info and (readable(info.mapType) or 0) > ZONE_MAP_TYPE do
+      local parent = mapInfo(readable(info.parentMapID) or 0)
+      if not parent or (readable(parent.mapType) or 0) < ZONE_MAP_TYPE then break end
+      id, info = info.parentMapID, parent
+    end
+    zoneOfMap[mapID] = id
+  end
+  return zoneOfMap[mapID]
+end
+
+--- What a catch is grouped by: its zone's map ID, or the zone name for a catch without one.
+local function zoneKey(e)
+  local mapID = readable(e.mapID)
+  if type(mapID) == "number" then return zoneMapOf(mapID) end
+  return e.zone or "Unknown"
+end
+
+--- A zone's name in the current language; `stored` is a name from the log, used when the
+--- game has none.
+local function zoneName(key, stored)
+  if type(key) == "number" then
+    local info = mapInfo(key)
+    local name = info and readable(info.name)
+    if type(name) == "string" and name ~= "" then return name end
+    return stored or ("Map " .. key)
+  end
+  return key
+end
+
+local itemNamesPending = false -- the window refreshes when the game has loaded item names
+
+--- An item's name in the current language; `stored` is the name from the log, shown while
+--- the game loads the item (its name then replaces it).
+local function itemName(id, stored)
+  if type(id) ~= "number" then return stored or "Unknown item" end
+  local name = (C_Item and try(C_Item.GetItemNameByID, id)) or try(GetItemInfo, id)
+  name = readable(name)
+  if type(name) == "string" and name ~= "" then return name end
+  if C_Item and C_Item.RequestLoadItemDataByID then
+    try(C_Item.RequestLoadItemDataByID, id)
+    itemNamesPending = true
+  end
+  return stored or ("Item " .. id)
+end
+
+--- How many catches had each item, by item ID; also a name from the log for each.
+local function countItems(catches)
+  local counts, stored = {}, {}
+  for _, e in ipairs(catches) do
+    for _, item in ipairs(e.items or {}) do
+      local key = item.id or item.name or "?"
+      counts[key] = (counts[key] or 0) + 1
+      stored[key] = item.name or stored[key]
+    end
+  end
+  return counts, function(key) return itemName(key, stored[key]) end
 end
 
 --- All catches, or one character's ("nil" means every character).
@@ -198,7 +276,8 @@ local WIDTH, HEIGHT, ROW_HEIGHT = 300, 380, 18
 local LIST_WIDTH = WIDTH - 14 - 32 -- inside the scroll area, left of its scroll bar
 
 local window
-local view = { character = nil, zone = nil } -- nil character: every character; nil zone: the zone list
+-- nil character: every character; nil zone: the zone list. zone is a zoneKey.
+local view = { character = nil, zone = nil, zoneName = nil }
 
 --- Characters that have catches, for the picker: every character first, then by name.
 local function characterChoices()
@@ -245,7 +324,7 @@ local function getRow(i)
   highlight:SetColorTexture(1, 1, 1, 0.08)
   row:SetScript("OnClick", function(self)
     if self.zone then
-      view.zone = self.zone
+      view.zone, view.zoneName = self.zone, self.name:GetText()
       refreshWindow()
     end
   end)
@@ -276,23 +355,18 @@ function refreshWindow()
 
   if view.zone then
     -- What came up in one zone: each item, how many catches had it, and its share of them.
-    local counts, total = {}, 0
+    local here = {}
     for _, e in ipairs(catches) do
-      if e.zone == view.zone then
-        total = total + 1
-        for _, item in ipairs(e.items or {}) do
-          local name = item.name or ("Item " .. tostring(item.id))
-          counts[name] = (counts[name] or 0) + 1
-        end
-      end
+      if zoneKey(e) == view.zone then here[#here + 1] = e end
     end
-    f.heading:SetText(view.zone)
-    f.summary:SetText(("%d catches"):format(total))
+    local counts, nameOf = countItems(here)
+    f.heading:SetText(zoneName(view.zone, view.zoneName))
+    f.summary:SetText(("%d catches"):format(#here))
     f.firstColumn:SetText("Item")
     f.backButton:Show()
     local lines = {}
-    for _, name in ipairs(byCount(counts)) do
-      lines[#lines + 1] = { name = name, count = counts[name], total = total }
+    for _, key in ipairs(byCount(counts, nameOf)) do
+      lines[#lines + 1] = { name = nameOf(key), count = counts[key], total = #here }
     end
     if #lines == 0 then lines[1] = { name = "No catches here for this character." } end
     showLines(lines)
@@ -300,19 +374,21 @@ function refreshWindow()
   end
 
   -- Every zone with its number of catches and share of all catches.
-  local counts = {}
+  local counts, stored = {}, {}
   for _, e in ipairs(catches) do
-    local zone = e.zone or "Unknown"
-    counts[zone] = (counts[zone] or 0) + 1
+    local key = zoneKey(e)
+    counts[key] = (counts[key] or 0) + 1
+    stored[key] = e.zone or stored[key]
   end
+  local function nameOf(key) return zoneName(key, stored[key]) end
   f.heading:SetText("Catches per zone")
   f.summary:SetText(("%d catches, %d this session. Click a zone for what you caught there.")
     :format(#catches, countThisSession(catches)))
   f.firstColumn:SetText("Zone")
   f.backButton:Hide()
   local lines = {}
-  for _, zone in ipairs(byCount(counts)) do
-    lines[#lines + 1] = { name = zone, count = counts[zone], total = #catches, zone = zone }
+  for _, key in ipairs(byCount(counts, nameOf)) do
+    lines[#lines + 1] = { name = nameOf(key), count = counts[key], total = #catches, zone = key }
   end
   if #lines == 0 then lines[1] = { name = "No catches yet." } end
   showLines(lines)
@@ -487,11 +563,17 @@ end
 
 local warned = false
 local frame = CreateFrame("Frame")
-for _, event in ipairs({ "LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "PLAYER_LOGIN" }) do
+for _, event in ipairs({ "LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "PLAYER_LOGIN", "GET_ITEM_INFO_RECEIVED" }) do
   pcall(frame.RegisterEvent, frame, event) -- LOOT_READY is missing from some clients
 end
 frame:SetScript("OnEvent", function(_, event)
-  if event == "LOOT_READY" or event == "LOOT_OPENED" then
+  if event == "GET_ITEM_INFO_RECEIVED" then
+    -- An item name the window asked for has loaded; show it in place of the stored one.
+    if itemNamesPending then
+      itemNamesPending = false
+      refreshWindow()
+    end
+  elseif event == "LOOT_READY" or event == "LOOT_OPENED" then
     local ok, result = pcall(recordLoot)
     if ok and result then
       refreshWindow()
@@ -516,19 +598,16 @@ SlashCmdList.FISHLOG = function(arg)
     toggleWindow()
     return
   end
-  local zone = GetRealZoneText()
-  local counts, catches = {}, 0
+  local zone = try(GetRealZoneText)
+  local mapID = readable(try(C_Map.GetBestMapForUnit, "player"))
+  local key = type(mapID) == "number" and zoneMapOf(mapID) or zone
+  local here = {}
   for _, e in ipairs(catchesFor(nil)) do
-    if e.zone == zone then
-      catches = catches + 1
-      for _, item in ipairs(e.items or {}) do
-        local name = item.name or ("Item " .. tostring(item.id))
-        counts[name] = (counts[name] or 0) + 1
-      end
-    end
+    if zoneKey(e) == key then here[#here + 1] = e end
   end
-  say(("%d catches in %s."):format(catches, zone or "this zone"))
-  for _, name in ipairs(byCount(counts)) do
-    print(("  %s: %d (%d%%)"):format(name, counts[name], math.floor(100 * counts[name] / catches + 0.5)))
+  local counts, nameOf = countItems(here)
+  say(("%d catches in %s."):format(#here, zoneName(key, zone) or "this zone"))
+  for _, item in ipairs(byCount(counts, nameOf)) do
+    print(("  %s: %d (%d%%)"):format(nameOf(item), counts[item], math.floor(100 * counts[item] / #here + 0.5)))
   end
 end

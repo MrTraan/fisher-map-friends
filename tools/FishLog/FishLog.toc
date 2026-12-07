@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Fish Log
 ## Notes: Records what you fish up and where. Click its minimap button or type /fishlog to see your catches per zone.
-## Version: 1.1
+## Version: 1.2
 ## IconTexture: Interface\Icons\Trade_Fishing
 ## SavedVariables: FishLogDB
 
