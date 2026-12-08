@@ -74,7 +74,7 @@ export default function App() {
     <div className="app">
       <header>
         <div className="brand">
-          <img src="/favicon.svg" alt="" width={32} height={32} />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
           <div>
             <h1>Fisher Map Friends</h1>
             <p>{t.tagline}</p>

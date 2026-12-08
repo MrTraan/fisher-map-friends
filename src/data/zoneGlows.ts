@@ -44,4 +44,4 @@ export const ZONE_GLOWS: Record<string, [number, number, number, number]> = {
   "stv": [392.2, 530.5, 181.6, 121.1],
 }
 
-export const glowUrl = (zoneId: string) => `/maps/glow/${zoneId}.png`
+export const glowUrl = (zoneId: string) => `${import.meta.env.BASE_URL}maps/glow/${zoneId}.png`
