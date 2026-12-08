@@ -2,16 +2,18 @@
 
 import type { Lang } from './names'
 
-/** A share of catches: "62%", "0.4%" or "under 0.1%". */
-function share(pct: number, lang: Lang) {
+/** A share of catches: "62%", "0.4%" or "under 0.1%"; compact, "<0.1%" for the last. */
+export function share(pct: number, lang: Lang, compact = false) {
   const number = (digits: number) => pct.toLocaleString(lang, { maximumFractionDigits: digits, minimumFractionDigits: digits })
-  if (lang === 'fr') return pct >= 1 ? `${number(0)} %` : pct >= 0.1 ? `${number(1)} %` : 'moins de 0,1 %'
-  return pct >= 1 ? `${number(0)}%` : pct >= 0.1 ? `${number(1)}%` : 'under 0.1%'
+  if (lang === 'fr')
+    return pct >= 1 ? `${number(0)} %` : pct >= 0.1 ? `${number(1)} %` : compact ? '< 0,1 %' : 'moins de 0,1 %'
+  return pct >= 1 ? `${number(0)}%` : pct >= 0.1 ? `${number(1)}%` : compact ? '<0.1%' : 'under 0.1%'
 }
 
 const en = {
   // Header
   language: 'Language',
+  tagline: 'Fishing in WoW Forever',
   searchPlaceholder: 'Search a fish, crate or item…',
   nothingFound: 'Nothing found',
   kindFish: 'Fish',
@@ -25,7 +27,8 @@ const en = {
   zonesAs: 'Zones as',
   zonesAsLabel: 'How zones are drawn',
   modes: { glow: 'Glow', shapes: 'Shapes', dots: 'Dots' },
-  legend: 'Skill for no getaways:',
+  legend: 'Skill for no getaways',
+  lockedHint: 'Faded zones need more skill than yours to cast.',
   legendHover: 'Hover a zone for its name and "skill to cast / skill for no getaways".',
   legendTiles: 'Each zone shows "skill to cast / skill for no getaways".',
   notOnMap: 'Not on the map:',
@@ -39,6 +42,7 @@ const en = {
 
   // Details
   pickTitle: 'Pick a zone or search',
+  tryThese: 'For example',
   pickText:
     'Click a zone to see its fish, pools and crates. Search for a fish, a crate, or an item such as ' +
     '"Aquamarine" to light up every zone where you can get it.',
@@ -48,12 +52,14 @@ const en = {
     `${catches.toLocaleString(lang)} ${catches === 1 ? 'catch' : 'catches'}${catches < 10 ? ' (few)' : ''} · ${share(pct, lang)} of all catches here`,
   skillShort: (cast: number, noGetaway: number, estimated?: boolean) =>
     `cast at ${cast}, no getaways at ${noGetaway}${estimated ? ' (estimated)' : ''}`,
+  catches: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'catch' : 'catches'}`,
+  fewReports: 'few reports',
+  castFrom: 'Cast from',
+  noGetawayFrom: 'No getaways from',
+  skillEstimatedNote: 'Skill levels estimated from the fish caught here.',
   noReports: 'No catches reported in WoW Forever yet.',
   zone: 'Zone',
   zoneNew: 'Zone · new in Forever',
-  /** Text around the two skill numbers, which are shown in bold. */
-  zoneSkill: (estimated?: boolean): [string, string, string] =>
-    ['Skill ', ' to cast, ', ` for no getaways${estimated ? ' (estimated from the fish caught here)' : ''}.`],
   fishHeading: 'Fish',
   noCatch: 'No catch recorded yet.',
   poolsHeading: 'Pools (Classic data)',
@@ -76,6 +82,7 @@ export type Strings = typeof en
 
 const fr: Strings = {
   language: 'Langue',
+  tagline: 'La pêche dans WoW Forever',
   searchPlaceholder: 'Chercher un poisson, une caisse ou un objet…',
   nothingFound: 'Aucun résultat',
   kindFish: 'Poisson',
@@ -88,7 +95,8 @@ const fr: Strings = {
   zonesAs: 'Zones en',
   zonesAsLabel: 'Affichage des zones',
   modes: { glow: 'Halo', shapes: 'Formes', dots: 'Points' },
-  legend: 'Compétence pour ne plus perdre de poisson :',
+  legend: 'Compétence sans perte',
+  lockedHint: 'Les zones pâles demandent plus de compétence que la vôtre pour pêcher.',
   legendHover: 'Survolez une zone pour voir son nom et « compétence pour pêcher / pour ne plus perdre de poisson ».',
   legendTiles: 'Chaque zone indique « compétence pour pêcher / pour ne plus perdre de poisson ».',
   notOnMap: 'Hors carte :',
@@ -102,6 +110,7 @@ const fr: Strings = {
   zoneLabel: (name: string, skill: number) => `${name}, compétence ${skill} pour pêcher`,
 
   pickTitle: 'Choisissez une zone ou cherchez',
+  tryThese: 'Par exemple',
   pickText:
     'Cliquez sur une zone pour voir ses poissons, ses bancs et ses caisses. Cherchez un poisson, une caisse ou un objet ' +
     'comme « Aigue-marine » pour éclairer toutes les zones où l’obtenir.',
@@ -111,14 +120,14 @@ const fr: Strings = {
     `${catches.toLocaleString(lang)} ${catches === 1 ? 'prise' : 'prises'}${catches < 10 ? ' (peu)' : ''} · ${share(pct, lang)} des prises ici`,
   skillShort: (cast: number, noGetaway: number, estimated?: boolean) =>
     `pêche à ${cast}, plus de poisson perdu à ${noGetaway}${estimated ? ' (estimé)' : ''}`,
+  catches: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'prise' : 'prises'}`,
+  fewReports: 'peu de relevés',
+  castFrom: 'Pêche dès',
+  noGetawayFrom: 'Sans perte dès',
+  skillEstimatedNote: 'Compétences estimées d’après les poissons pêchés ici.',
   noReports: 'Aucune prise signalée dans WoW Forever pour l’instant.',
   zone: 'Zone',
   zoneNew: 'Zone · nouvelle dans Forever',
-  zoneSkill: (estimated?: boolean): [string, string, string] => [
-    'Compétence ',
-    ' pour pêcher, ',
-    ` pour ne plus perdre de poisson${estimated ? ' (estimée d’après les poissons pêchés ici)' : ''}.`,
-  ],
   fishHeading: 'Poissons',
   noCatch: 'Aucune prise enregistrée pour l’instant.',
   poolsHeading: 'Bancs (données de Classic)',

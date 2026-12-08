@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react'
 import { CONTAINERS } from '../data/containers'
 import type { Report } from '../data/reports'
 import type { Container, Zone } from '../data/types'
+import { share } from '../i18n/strings'
 import { useLang } from '../i18n/useLang'
 import { containerKind, containerNote, fishNote, itemName, poolName, poolNote, zoneName, zoneNote } from '../i18n/names'
 import { ItemIcon, WowheadLink } from './ItemIcon'
@@ -24,13 +26,38 @@ interface Props {
   onSelect: (s: Selection) => void
 }
 
-/** How well a catch is backed: Wowhead's Forever reports, or Classic data only. */
-function ReportsLabel({ reports }: { reports: Report | undefined }) {
+const sharePct = ([catches, total]: Report) => (100 * catches) / total
+/** Under this many catches, a share is too uncertain to rank by. */
+const FEW_REPORTS = 10
+
+/**
+ * One line of a list ranked by catches: a name, its share of the zone's catches with a bar,
+ * and below it the number of catches behind that share (or that only Classic data has it).
+ * Bars are scaled to the list's largest share, `maxPct`.
+ */
+function ShareRow({ name, reports, maxPct, detail }: { name: ReactNode; reports: Report | undefined; maxPct: number; detail?: ReactNode }) {
   const { lang, t } = useLang()
-  if (reports === undefined) return t.classicOnly
-  const [catches, total] = reports
-  return t.reports(catches, (100 * catches) / total, lang)
+  const pct = reports ? sharePct(reports) : 0
+  return (
+    <li className="share-row" title={reports ? t.reports(reports[0], pct, lang) : t.classicOnly}>
+      <div className="share-head">
+        <span className="share-name">{name}</span>
+        <span className="share-value">{reports ? share(pct, lang, true) : '–'}</span>
+      </div>
+      <div className="share-bar" aria-hidden="true">
+        {reports && <i style={{ width: `${Math.max(2, (100 * pct) / maxPct)}%` }} />}
+      </div>
+      <div className="share-detail">
+        {reports ? t.catches(reports[0], lang) : t.classicOnly}
+        {reports && reports[0] < FEW_REPORTS && <span className="few"> · {t.fewReports}</span>}
+        {detail && <> · {detail}</>}
+      </div>
+    </li>
+  )
 }
+
+/** The largest share in a list, for scaling its bars. */
+const maxShare = (reports: (Report | undefined)[]) => Math.max(1e-9, ...reports.map((r) => (r ? sharePct(r) : 0)))
 
 /** Item name behind a selection (its English name in the data), used to find its icon. Zones have none. */
 function itemKey(sel: Selection): string | undefined {
@@ -73,24 +100,46 @@ function Title({ name }: { name: string }) {
   )
 }
 
-/** Zones for a fish or container. With `reports`, the most reported zones come first. */
+/**
+ * Zones for a fish or container. With `reports`, the zones where it is the largest share of
+ * catches come first; zones with few reports (their share is unreliable) and none go last.
+ */
 function ZoneList({ zones, onSelect, reports }: { zones: Zone[]; onSelect: Props['onSelect']; reports?: (z: Zone) => Report | undefined }) {
   const { lang, t } = useLang()
   if (zones.length === 0) return <p className="muted">{t.noReports}</p>
-  const count = (z: Zone) => reports?.(z)?.[0] ?? -1
+  const rank = (z: Zone) => {
+    const r = reports?.(z)
+    if (!r) return -2
+    return r[0] < FEW_REPORTS ? -1 + sharePct(r) / 100 : sharePct(r)
+  }
   const sorted = [...zones].sort((a, b) =>
     reports
-      ? count(b) - count(a) || a.minSkill - b.minSkill
+      ? rank(b) - rank(a) || a.minSkill - b.minSkill
       : a.minSkill - b.minSkill || zoneName(a, lang).localeCompare(zoneName(b, lang), lang),
   )
+  const skill = (z: Zone) => t.skillShort(z.minSkill, z.noGetawaySkill, z.skillEstimated)
+  if (!reports)
+    return (
+      <ul className="rows">
+        {sorted.map((z) => (
+          <li key={z.id}>
+            <Link to={{ type: 'zone', id: z.id }} onSelect={onSelect} />
+            <div className="share-detail">{skill(z)}</div>
+          </li>
+        ))}
+      </ul>
+    )
+  const max = maxShare(sorted.map(reports))
   return (
-    <ul className="rows">
+    <ul className="share-list">
       {sorted.map((z) => (
-        <li key={z.id}>
-          <Link to={{ type: 'zone', id: z.id }} onSelect={onSelect} />
-          {reports && <span className="muted"> · <ReportsLabel reports={reports(z)} /></span>}
-          <div className="muted small">{t.skillShort(z.minSkill, z.noGetawaySkill, z.skillEstimated)}</div>
-        </li>
+        <ShareRow
+          key={z.id}
+          name={<Link to={{ type: 'zone', id: z.id }} onSelect={onSelect} />}
+          reports={reports(z)}
+          maxPct={max}
+          detail={skill(z)}
+        />
       ))}
     </ul>
   )
@@ -111,28 +160,41 @@ function Contents({ c, onSelect }: { c: Container; onSelect: Props['onSelect'] }
 function ZoneDetail({ zone, onSelect }: { zone: Zone; onSelect: Props['onSelect'] }) {
   const { lang, t } = useLang()
   const catches = fishForZone(zone.id)
-  const containers = containersForZone(zone.id)
+  // Most caught first; crates with only Classic data last.
+  const containers = containersForZone(zone.id).sort(
+    (a, b) => (containerReports(b.id, zone.id)?.[0] ?? -1) - (containerReports(a.id, zone.id)?.[0] ?? -1),
+  )
   const pools = poolsForZone(zone.id)
-  const [beforeCast, beforeNoGetaway, after] = t.zoneSkill(zone.skillEstimated)
   const note = zoneNote(zone, lang)
+  const maxFish = maxShare(catches.map((c) => c.reports))
   return (
     <>
       <p className="kind">{zone.isNew ? t.zoneNew : t.zone}</p>
       <h2>{zoneName(zone, lang)}</h2>
-      <p>
-        {beforeCast}<strong>{zone.minSkill}</strong>{beforeNoGetaway}<strong>{zone.noGetawaySkill}</strong>{after}
-      </p>
-      {note && <p className="muted">{note}</p>}
+      <div className="stats">
+        <div className="stat">
+          <span className="stat-label">{t.castFrom}</span>
+          <span className="stat-value">{zone.minSkill}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-label">{t.noGetawayFrom}</span>
+          <span className="stat-value">{zone.noGetawaySkill}</span>
+        </div>
+      </div>
+      {zone.skillEstimated && <p className="muted small">{t.skillEstimatedNote}</p>}
+      {note && <p className="muted small">{note}</p>}
 
       <section>
         <h3>{t.fishHeading}</h3>
         {catches.length === 0 && <p className="muted">{t.noCatch}</p>}
-        <ul className="rows">
+        <ul className="share-list">
           {catches.map(({ fish, reports }) => (
-            <li key={fish.id}>
-              <Link to={{ type: 'fish', id: fish.id }} onSelect={onSelect} />
-              <span className="muted small"> · <ReportsLabel reports={reports} /></span>
-            </li>
+            <ShareRow
+              key={fish.id}
+              name={<Link to={{ type: 'fish', id: fish.id }} onSelect={onSelect} />}
+              reports={reports}
+              maxPct={maxFish}
+            />
           ))}
         </ul>
       </section>
@@ -146,7 +208,7 @@ function ZoneDetail({ zone, onSelect }: { zone: Zone; onSelect: Props['onSelect'
               return (
                 <li key={p.id}>
                   {poolName(p, lang)}
-                  <span className="muted"> · {p.loot.map((n) => itemName(n, lang)).join(', ')}{note ? ` · ${note}` : ''}</span>
+                  <div className="share-detail">{p.loot.map((n) => itemName(n, lang)).join(', ')}{note ? ` · ${note}` : ''}</div>
                 </li>
               )
             })}
@@ -157,15 +219,17 @@ function ZoneDetail({ zone, onSelect }: { zone: Zone; onSelect: Props['onSelect'
       {containers.length > 0 && (
         <section>
           <h3>{t.containersHeading}</h3>
-          {containers.map((c) => (
-            <div key={c.id} className="container-card">
-              <Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />
-              <span className="muted small">
-                {' '}· {containerKind(c, lang)} · <ReportsLabel reports={containerReports(c.id, zone.id)} />
-              </span>
-              <Contents c={c} onSelect={onSelect} />
-            </div>
-          ))}
+          <ul className="share-list">
+            {containers.map((c) => (
+              <ShareRow
+                key={c.id}
+                name={<Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />}
+                reports={containerReports(c.id, zone.id)}
+                maxPct={maxShare(containers.map((k) => containerReports(k.id, zone.id)))}
+                detail={containerKind(c, lang)}
+              />
+            ))}
+          </ul>
         </section>
       )}
     </>
@@ -299,13 +363,33 @@ function LootDetail({ name, onSelect }: { name: string; onSelect: Props['onSelec
   )
 }
 
+/** One of each kind of thing the panel shows, offered before anything is picked. */
+const EXAMPLES: Selection[] = [
+  { type: 'zone', id: 'stv' },
+  { type: 'fish', id: 'blackmouth' },
+  { type: 'container', id: 'mithril-bound-trunk' },
+  { type: 'loot', name: 'Aquamarine' },
+]
+
 export function DetailPanel({ selection, onSelect }: Props) {
   const { t } = useLang()
   if (!selection) {
+    const kinds = { zone: t.kindZone, fish: t.kindFish, container: t.kindContainer, loot: t.kindLoot }
     return (
       <div className="empty">
         <h2>{t.pickTitle}</h2>
         <p className="muted">{t.pickText}</p>
+        <section>
+          <h3>{t.tryThese}</h3>
+          <ul className="examples">
+            {EXAMPLES.map((example) => (
+              <li key={example.type}>
+                <Link to={example} onSelect={onSelect} />
+                <span className="kind">{kinds[example.type]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     )
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArtMapView, type MapMode } from './components/ArtMapView'
 import { DetailPanel } from './components/DetailPanel'
 import { MapView } from './components/MapView'
@@ -37,6 +37,11 @@ export default function App() {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [skillText, setSkillText] = useState('')
   const artAvailable = useArtAvailable()
+  // A new selection starts at the top of the panel.
+  const panelRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    panelRef.current?.scrollTo(0, 0)
+  }, [selection])
   const [mapMode, setMapMode] = useState<MapMode>(() => {
     try {
       const saved = localStorage.getItem('mapMode')
@@ -68,7 +73,13 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>Fisher Map Friends</h1>
+        <div className="brand">
+          <img src="/favicon.svg" alt="" width={32} height={32} />
+          <div>
+            <h1>Fisher Map Friends</h1>
+            <p>{t.tagline}</p>
+          </div>
+        </div>
         <SearchBar onSelect={setSelection} />
         <label className="skill">
           {t.mySkill}
@@ -83,8 +94,16 @@ export default function App() {
         </label>
         <div className="mode-toggle lang-toggle" role="group" aria-label={t.language}>
           {(['en', 'fr'] as Lang[]).map((l) => (
-            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
-              {l === 'en' ? 'English' : 'Français'}
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={lang === l}
+              aria-label={l === 'en' ? 'English' : 'Français'}
+              title={l === 'en' ? 'English' : 'Français'}
+              onClick={() => setLang(l)}
+            >
+              {l.toUpperCase()}
             </button>
           ))}
         </div>
@@ -92,28 +111,32 @@ export default function App() {
 
       <main>
         <div className="map-wrap">
-          {artAvailable && (
-            <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
-              <span>{t.zonesAs}</span>
-              {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
-                <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
-                  {t.modes[m]}
-                </button>
-              ))}
-            </div>
-          )}
-          {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
-          <div className="legend">
-            <span>{t.legend}</span>
-            {TIERS.map((t, i) => (
-              <span key={t} className="legend-item">
-                <i className={`swatch tier-${i}`} /> {t}
-              </span>
-            ))}
-            <span className="muted">
-              {artAvailable ? t.legendHover : t.legendTiles}
-            </span>
+          <div className="map-toolbar">
+            {artAvailable && (
+              <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
+                <span>{t.zonesAs}</span>
+                {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
+                  <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
+                    {t.modes[m]}
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Skill tiers, easy to hard: light to dark blue. */}
+            <figure className="legend" title={artAvailable ? t.legendHover : t.legendTiles}>
+              <figcaption>{t.legend}</figcaption>
+              <ol className="legend-scale">
+                {TIERS.map((tier, i) => (
+                  <li key={tier}>
+                    <i className={`swatch tier-${i}`} />
+                    {tier}
+                  </li>
+                ))}
+              </ol>
+            </figure>
           </div>
+          {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
+          {skill !== null && <p className="muted small">{t.lockedHint}</p>}
           <div className="off-map">
             <span>{t.notOnMap}</span>
             {ZONES.filter((z) => z.continent === 'other').map((z) => (
@@ -133,7 +156,7 @@ export default function App() {
           </div>
           <p className="muted small">{t.footnote}</p>
         </div>
-        <aside className="panel">
+        <aside className="panel" ref={panelRef}>
           <DetailPanel selection={selection} onSelect={setSelection} />
         </aside>
       </main>
