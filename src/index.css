@@ -192,6 +192,13 @@ main {
   padding: 16px; display: grid; gap: 10px; max-height: calc(100vh - 100px); overflow-y: auto; position: sticky; top: 16px;
 }
 .panel h2 { font-size: 1.25rem; }
+.panel-close {
+  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center;
+  padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.panel-close:hover { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+.panel-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.panel-close ~ h2 { padding-right: 24px; }
 .panel h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
 .panel section { padding-top: 10px; border-top: 1px solid var(--border); }
 .kind { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }

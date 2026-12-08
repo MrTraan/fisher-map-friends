@@ -42,6 +42,15 @@ export default function App() {
   useEffect(() => {
     panelRef.current?.scrollTo(0, 0)
   }, [selection])
+  // Escape closes the selection, unless it is meant for a text field.
+  useEffect(() => {
+    if (!selection) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) setSelection(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selection])
   const [mapMode, setMapMode] = useState<MapMode>(() => {
     try {
       const saved = localStorage.getItem('mapMode')
@@ -157,6 +166,13 @@ export default function App() {
           <p className="muted small">{t.footnote}</p>
         </div>
         <aside className="panel" ref={panelRef}>
+          {selection && (
+            <button type="button" className="panel-close" aria-label={t.close} title={t.close} onClick={() => setSelection(null)}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
           <DetailPanel selection={selection} onSelect={setSelection} />
         </aside>
       </main>

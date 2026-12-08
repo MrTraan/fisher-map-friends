@@ -1,0 +1,778 @@
+{
+ "source": "https://www.wowhead.com/forever, item pages, \"Fished in\" tab",
+ "collected": "2026-12-08",
+ "columns": [
+  "zone",
+  "count",
+  "outof",
+  "classicEra"
+ ],
+ "items": {
+  "smallfish": {
+   "kind": "fish",
+   "rows": [
+    ["Elwynn Forest", 32296, 41403, 0],
+    ["Zephras Isle", 21459, 27468, 0],
+    ["Stormwind City", 15930, 76569, 0],
+    ["Mulgore", 15671, 20208, 0],
+    ["Dun Morogh", 13612, 16997, 0],
+    ["Tirisfal Glades", 13431, 22842, 0],
+    ["Orgrimmar", 11704, 47470, 0],
+    ["Thunder Bluff", 7393, 33644, 0],
+    ["Teldrassil", 5544, 12580, 0],
+    ["Durotar", 4610, 13864, 0],
+    ["Ironforge", 4233, 17793, 0],
+    ["Darkshore", 3112, 79247, 0],
+    ["The Barrens", 2837, 62653, 0],
+    ["Undercity", 2801, 18383, 0],
+    ["Darnassus", 2698, 12233, 0],
+    ["Silverpine Forest", 1676, 18440, 0],
+    ["Loch Modan", 1446, 13820, 0],
+    ["Westfall", 707, 13673, 0],
+    ["Duskwood", 212, 3159, 0],
+    ["Tanaris", 26, 38528, 0],
+    ["Alterac Mountains", 18, 12780, 0],
+    ["Ashenvale", 5, 33196, 0],
+    ["Redridge Mountains", 3, 27217, 0],
+    ["Azshara", 55, 1086748, 1],
+    ["Moonglade", 22, 217483, 1],
+    ["Western Plaguelands", 9, 204918, 1],
+    ["Dustwallow Marsh", 6, 186285, 1],
+    ["Blasted Lands", 3, 33, 1],
+    ["Silithus", 2, 978, 1]
+   ]
+  },
+  "mud-snapper": {
+   "kind": "fish",
+   "rows": [
+    ["Stormwind City", 55443, 76569, 0],
+    ["Orgrimmar", 41232, 47470, 0],
+    ["Thunder Bluff", 26154, 33644, 0],
+    ["Elwynn Forest", 20177, 41403, 0],
+    ["Ironforge", 14644, 17793, 0],
+    ["Zephras Isle", 13619, 27468, 0],
+    ["Redridge Mountains", 11349, 27217, 0],
+    ["Darkshore", 10873, 79247, 0],
+    ["Stonetalon Mountains", 10557, 34799, 0],
+    ["Ashenvale", 10306, 33196, 0],
+    ["Mulgore", 10160, 20208, 0],
+    ["Undercity", 10020, 18383, 0],
+    ["Darnassus", 9684, 12233, 0],
+    ["The Barrens", 9389, 62653, 0],
+    ["Dun Morogh", 8722, 16997, 0],
+    ["Tirisfal Glades", 8584, 22842, 0],
+    ["Silverpine Forest", 5839, 18440, 0],
+    ["Loch Modan", 5192, 13820, 0],
+    ["Hillsbrad Foothills", 5119, 44699, 0],
+    ["Teldrassil", 3500, 12580, 0],
+    ["Durotar", 2937, 13864, 0],
+    ["Westfall", 2659, 13673, 0],
+    ["Duskwood", 1413, 3159, 0],
+    ["Wetlands", 1030, 22833, 0],
+    ["Alterac Mountains", 151, 12780, 0],
+    ["City of Dalaran", 102, 4477, 0],
+    ["Arathi Basin", 31, 6, 0],
+    ["Arathi Highlands", 15, 10283, 0],
+    ["Tanaris", 13, 38528, 0],
+    ["Stranglethorn Vale", 13, 114933, 0],
+    ["Azshara", 7, 8531, 0],
+    ["Winterspring", 1, 196, 0],
+    ["Moonglade", 90, 217483, 1],
+    ["Western Plaguelands", 27, 204918, 1],
+    ["Blasted Lands", 11, 33, 1],
+    ["Silithus", 4, 978, 1]
+   ]
+  },
+  "mackerel": {
+   "kind": "fish",
+   "rows": [
+    ["Darkshore", 14103, 79247, 0],
+    ["The Barrens", 12383, 62653, 0],
+    ["Durotar", 11712, 13864, 0],
+    ["Teldrassil", 8072, 12580, 0],
+    ["Stormwind City", 3158, 76569, 0],
+    ["Westfall", 1966, 13673, 0],
+    ["Silverpine Forest", 1184, 18440, 0],
+    ["Tirisfal Glades", 383, 22842, 0],
+    ["Dustwallow Marsh", 6, 186285, 1]
+   ]
+  },
+  "catfish": {
+   "kind": "fish",
+   "rows": [
+    ["Redridge Mountains", 20713, 27217, 0],
+    ["Stormwind City", 20220, 76569, 0],
+    ["Stonetalon Mountains", 18999, 34799, 0],
+    ["Ashenvale", 18673, 33196, 0],
+    ["Orgrimmar", 15314, 47470, 0],
+    ["Dustwallow Marsh", 12712, 62688, 0],
+    ["Thunder Bluff", 9624, 33644, 0],
+    ["Hillsbrad Foothills", 9559, 44699, 0],
+    ["Desolace", 7998, 24144, 0],
+    ["Stranglethorn Vale", 6993, 114933, 0],
+    ["Ironforge", 5375, 17793, 0],
+    ["Arathi Highlands", 3908, 10283, 0],
+    ["Darkshore", 3908, 79247, 0],
+    ["Undercity", 3585, 18383, 0],
+    ["Darnassus", 3555, 12233, 0],
+    ["The Barrens", 3337, 62653, 0],
+    ["Alterac Mountains", 3061, 12780, 0],
+    ["City of Dalaran", 2368, 4477, 0],
+    ["Duskwood", 2302, 3159, 0],
+    ["Silverpine Forest", 2107, 18440, 0],
+    ["Riverglades", 2061, 26731, 0],
+    ["Loch Modan", 1914, 13820, 0],
+    ["Wetlands", 1895, 22833, 0],
+    ["Westfall", 1285, 13673, 0],
+    ["Swamp of Sorrows", 1076, 5980, 0],
+    ["Thousand Needles", 875, 2219, 0],
+    ["Shen'dralas", 162, 253, 0],
+    ["Durotar", 68, 13864, 0],
+    ["Arathi Basin", 42, 6, 0],
+    ["Tirisfal Glades", 26, 22842, 0],
+    ["Elwynn Forest", 16, 41403, 0],
+    ["Dun Morogh", 7, 16997, 0],
+    ["Azshara", 4, 8531, 0],
+    ["Moonglade", 28, 217483, 1],
+    ["Western Plaguelands", 11, 204918, 1],
+    ["Blasted Lands", 3, 33, 1],
+    ["Silithus", 3, 978, 1]
+   ]
+  },
+  "albacore": {
+   "kind": "fish",
+   "rows": [
+    ["Darkshore", 20433, 79247, 0],
+    ["The Barrens", 18585, 62653, 0],
+    ["Wetlands", 14516, 22833, 0],
+    ["Hillsbrad Foothills", 7909, 44699, 0],
+    ["Ashenvale", 5164, 33196, 0],
+    ["Stormwind City", 4521, 76569, 0],
+    ["Westfall", 2761, 13673, 0],
+    ["Silverpine Forest", 1841, 18440, 0],
+    ["Dustwallow Marsh", 4, 62688, 0]
+   ]
+  },
+  "loch-frenzy": {
+   "kind": "fish",
+   "rows": [
+    ["Loch Modan", 3679, 13820, 0]
+   ]
+  },
+  "deviate": {
+   "kind": "fish",
+   "rows": [
+    ["The Barrens", 12208, 62653, 0],
+    ["Orgrimmar", 1, 47470, 0],
+    ["Azshara", 113, 1086748, 1],
+    ["Moonglade", 52, 217483, 1],
+    ["Western Plaguelands", 20, 204918, 1],
+    ["Silithus", 6, 978, 1],
+    ["Blasted Lands", 4, 33, 1]
+   ]
+  },
+  "sagefish": {
+   "kind": "fish",
+   "rows": [
+    ["Hillsbrad Foothills", 19409, 44699, 0],
+    ["Stonetalon Mountains", 6267, 34799, 0],
+    ["Ashenvale", 5283, 33196, 0],
+    ["Loch Modan", 3660, 13820, 0],
+    ["Silverpine Forest", 3360, 18440, 0]
+   ]
+  },
+  "greater-sagefish": {
+   "kind": "fish",
+   "rows": [
+    ["Alterac Mountains", 6916, 12780, 0],
+    ["Stranglethorn Vale", 6404, 114933, 0],
+    ["Riverglades", 5753, 26731, 0],
+    ["Silverpine Forest", 19, 18440, 0]
+   ]
+  },
+  "blackmouth": {
+   "kind": "fish",
+   "rows": [
+    ["Stranglethorn Vale", 22334, 114933, 0],
+    ["The Barrens", 16141, 62653, 0],
+    ["Darkshore", 12609, 79247, 0],
+    ["Dustwallow Marsh", 8978, 62688, 0],
+    ["Wetlands", 7476, 22833, 0],
+    ["Hillsbrad Foothills", 6200, 44699, 0],
+    ["Riverglades", 5682, 26731, 0],
+    ["Feralas", 5368, 28501, 0],
+    ["Westfall", 4745, 13673, 0],
+    ["Tanaris", 3290, 38528, 0],
+    ["Silverpine Forest", 2575, 18440, 0],
+    ["Desolace", 2408, 24144, 0],
+    ["Ashenvale", 2057, 33196, 0],
+    ["Stormwind City", 1351, 76569, 0],
+    ["Swamp of Sorrows", 1063, 5980, 0],
+    ["Moonglade", 978, 3904, 0],
+    ["Western Plaguelands", 901, 2670, 0],
+    ["Azshara", 415, 8531, 0],
+    ["The Hinterlands", 268, 3778, 0],
+    ["Arathi Highlands", 252, 10283, 0],
+    ["Felwood", 115, 524, 0],
+    ["Un'Goro Crater", 43, 117, 0],
+    ["Winterspring", 1, 196, 0],
+    ["Eastern Plaguelands", 129, 28285, 1]
+   ]
+  },
+  "firefin": {
+   "kind": "fish",
+   "rows": [
+    ["Stranglethorn Vale", 24421, 114933, 0],
+    ["Dustwallow Marsh", 9538, 62688, 0],
+    ["Tanaris", 9012, 38528, 0],
+    ["Riverglades", 5360, 26731, 0],
+    ["Wetlands", 5129, 22833, 0],
+    ["Hillsbrad Foothills", 4258, 44699, 0],
+    ["Stonetalon Mountains", 3980, 34799, 0],
+    ["Desolace", 3474, 24144, 0],
+    ["Feralas", 2446, 28501, 0],
+    ["Azshara", 2020, 8531, 0],
+    ["Swamp of Sorrows", 936, 5980, 0],
+    ["Ashenvale", 819, 33196, 0],
+    ["The Barrens", 610, 62653, 0],
+    ["The Hinterlands", 592, 3778, 0],
+    ["Arathi Highlands", 359, 10283, 0],
+    ["Mount Hyjal", 227, 8091, 0]
+   ]
+  },
+  "eel": {
+   "kind": "fish",
+   "rows": [
+    ["Tanaris", 8228, 38528, 0],
+    ["Stranglethorn Vale", 5203, 114933, 0],
+    ["Riverglades", 4402, 26731, 0],
+    ["Azshara", 3413, 8531, 0],
+    ["Feralas", 2484, 28501, 0],
+    ["The Hinterlands", 522, 3778, 0],
+    ["Eastern Plaguelands", 1, 231, 0]
+   ]
+  },
+  "trout": {
+   "kind": "fish",
+   "rows": [
+    ["Dustwallow Marsh", 22927, 62688, 0],
+    ["Desolace", 14642, 24144, 0],
+    ["Stranglethorn Vale", 12687, 114933, 0],
+    ["Arathi Highlands", 7187, 10283, 0],
+    ["Alterac Mountains", 5386, 12780, 0],
+    ["Feralas", 4247, 28501, 0],
+    ["City of Dalaran", 4191, 4477, 0],
+    ["Riverglades", 3699, 26731, 0],
+    ["Swamp of Sorrows", 1963, 5980, 0],
+    ["Thousand Needles", 1623, 2219, 0],
+    ["Moonglade", 953, 3904, 0],
+    ["Western Plaguelands", 787, 2670, 0],
+    ["Shen'dralas", 300, 253, 0],
+    ["The Hinterlands", 268, 3778, 0],
+    ["Felwood", 114, 524, 0],
+    ["Un'Goro Crater", 53, 117, 0],
+    ["Azshara", 37, 8531, 0],
+    ["Ashenvale", 17, 33196, 0],
+    ["Duskwood", 3, 3159, 0],
+    ["Tirisfal Glades", 2, 22842, 0],
+    ["Eastern Plaguelands", 139, 28285, 1],
+    ["Mulgore", 1, 35199, 1]
+   ]
+  },
+  "cod": {
+   "kind": "fish",
+   "rows": [
+    ["Stranglethorn Vale", 52005, 114933, 0],
+    ["Dustwallow Marsh", 32260, 62688, 0],
+    ["Riverglades", 9094, 26731, 0],
+    ["Tanaris", 5389, 38528, 0],
+    ["Desolace", 4753, 24144, 0],
+    ["Swamp of Sorrows", 4531, 5980, 0],
+    ["Azshara", 1548, 8531, 0],
+    ["Feralas", 1420, 28501, 0],
+    ["Arathi Highlands", 607, 10283, 0],
+    ["The Hinterlands", 563, 3778, 0],
+    ["Silverpine Forest", 4, 18440, 0],
+    ["The Barrens", 3, 62653, 0]
+   ]
+  },
+  "yellowtail": {
+   "kind": "fish",
+   "rows": [
+    ["Tanaris", 21896, 38528, 0],
+    ["Stranglethorn Vale", 18896, 114933, 0],
+    ["Dustwallow Marsh", 11702, 62688, 0],
+    ["Azshara", 6602, 8531, 0],
+    ["Feralas", 5877, 28501, 0],
+    ["Riverglades", 3333, 26731, 0],
+    ["The Hinterlands", 2368, 3778, 0],
+    ["Desolace", 1871, 24144, 0],
+    ["Swamp of Sorrows", 1669, 5980, 0],
+    ["Arathi Highlands", 211, 10283, 0],
+    ["Eastern Plaguelands", 1, 231, 0],
+    ["The Barrens", 3, 287213, 1]
+   ]
+  },
+  "redgill": {
+   "kind": "fish",
+   "rows": [
+    ["Feralas", 20163, 28501, 0],
+    ["Moonglade", 4483, 3904, 0],
+    ["Western Plaguelands", 3692, 2670, 0],
+    ["The Hinterlands", 1199, 3778, 0],
+    ["Mount Hyjal", 1168, 8091, 0],
+    ["Felwood", 563, 524, 0],
+    ["Azshara", 238, 8531, 0],
+    ["Un'Goro Crater", 206, 117, 0],
+    ["Deadwind Pass", 202, 1083, 0],
+    ["Swamp of Sorrows", 123, 5980, 0],
+    ["Ashenvale", 59, 33196, 0],
+    ["Alterac Valley", 52, 552, 0],
+    ["Eastern Plaguelands", 46, 231, 0],
+    ["Winterspring", 36, 196, 0],
+    ["Krol'dok Stronghold", 8, 15, 0],
+    ["Desolace", 2, 24144, 0],
+    ["Tanaris", 1, 38528, 0],
+    ["The Shaper's Terrace", 1, 20, 0],
+    ["Silithus", 40, 978, 1],
+    ["Burning Steppes", 4, 178, 1],
+    ["Alterac Mountains", 1, 32658, 1]
+   ]
+  },
+  "nightfin": {
+   "kind": "fish",
+   "rows": [
+    ["Feralas", 4436, 28501, 0],
+    ["Mount Hyjal", 2753, 8091, 0],
+    ["Moonglade", 1175, 3904, 0],
+    ["Western Plaguelands", 743, 2670, 0],
+    ["Deadwind Pass", 331, 1083, 0],
+    ["The Hinterlands", 216, 3778, 0],
+    ["Felwood", 145, 524, 0],
+    ["Alterac Valley", 142, 552, 0],
+    ["Eastern Plaguelands", 93, 231, 0],
+    ["Winterspring", 88, 196, 0],
+    ["Azshara", 50, 8531, 0],
+    ["Un'Goro Crater", 48, 117, 0],
+    ["Swamp of Sorrows", 35, 5980, 0],
+    ["Ashenvale", 11, 33196, 0],
+    ["Desolace", 1, 24144, 0],
+    ["The Shaper's Terrace", 1, 20, 0],
+    ["Silithus", 60, 978, 1],
+    ["Burning Steppes", 9, 178, 1],
+    ["Dustwallow Marsh", 5, 186285, 1],
+    ["Stormwind City", 3, 119862, 1],
+    ["Orgrimmar", 2, 88562, 1],
+    ["Tirisfal Glades", 1, 16503, 1]
+   ]
+  },
+  "sunscale": {
+   "kind": "fish",
+   "rows": [
+    ["Feralas", 7305, 28501, 0],
+    ["Mount Hyjal", 3544, 8091, 0],
+    ["Western Plaguelands", 1508, 2670, 0],
+    ["Moonglade", 1460, 3904, 0],
+    ["Deadwind Pass", 806, 1083, 0],
+    ["The Hinterlands", 547, 3778, 0],
+    ["Eastern Plaguelands", 165, 231, 0],
+    ["Felwood", 154, 524, 0],
+    ["Alterac Valley", 123, 552, 0],
+    ["Winterspring", 118, 196, 0],
+    ["Un'Goro Crater", 80, 117, 0],
+    ["Azshara", 76, 8531, 0],
+    ["Swamp of Sorrows", 33, 5980, 0],
+    ["Ashenvale", 10, 33196, 0],
+    ["Krol'dok Stronghold", 7, 15, 0],
+    ["The Shaper's Terrace", 1, 20, 0],
+    ["Silithus", 214, 978, 1],
+    ["Burning Steppes", 14, 178, 1],
+    ["Tanaris", 12, 377316, 1],
+    ["Dustwallow Marsh", 4, 186285, 1],
+    ["Stormwind City", 2, 119862, 1],
+    ["Orgrimmar", 2, 88562, 1],
+    ["Blasted Lands", 1, 33, 1],
+    ["Elwynn Forest", 1, 61918, 1],
+    ["Alterac Mountains", 1, 32658, 1],
+    ["Westfall", 1, 33426, 1]
+   ]
+  },
+  "whitescale": {
+   "kind": "fish",
+   "rows": [
+    ["Mount Hyjal", 7897, 8091, 0],
+    ["Deadwind Pass", 1468, 1083, 0],
+    ["Feralas", 550, 28501, 0],
+    ["Alterac Valley", 369, 552, 0],
+    ["Eastern Plaguelands", 333, 231, 0],
+    ["Winterspring", 259, 196, 0],
+    ["The Shaper's Terrace", 14, 20, 0],
+    ["Azshara", 1, 8531, 0],
+    ["Silithus", 365, 978, 1],
+    ["Burning Steppes", 27, 178, 1],
+    ["Dustwallow Marsh", 8, 186285, 1],
+    ["Western Plaguelands", 5, 204918, 1],
+    ["Orgrimmar", 5, 88562, 1],
+    ["Felwood", 3, 27088, 1],
+    ["Elwynn Forest", 2, 61918, 1],
+    ["Westfall", 2, 33426, 1],
+    ["Blasted Lands", 1, 33, 1],
+    ["Tirisfal Glades", 1, 16503, 1],
+    ["Undercity", 1, 21972, 1]
+   ]
+  },
+  "mightfish": {
+   "kind": "fish",
+   "rows": [
+    ["Tanaris", 5119, 38528, 0],
+    ["Azshara", 1641, 8531, 0],
+    ["Feralas", 1465, 28501, 0],
+    ["The Hinterlands", 527, 3778, 0],
+    ["Stranglethorn Vale", 56, 114933, 0]
+   ]
+  },
+  "large-mightfish": {
+   "kind": "fish",
+   "rows": [
+    ["Azshara", 682, 8531, 0]
+   ]
+  },
+  "summer-bass": {
+   "kind": "fish",
+   "rows": []
+  },
+  "winter-squid": {
+   "kind": "fish",
+   "rows": [
+    ["Tanaris", 5744, 38528, 0],
+    ["Azshara", 3350, 8531, 0],
+    ["Feralas", 1353, 28501, 0],
+    ["The Hinterlands", 664, 3778, 0],
+    ["Stranglethorn Vale", 35, 114933, 0],
+    ["Eastern Plaguelands", 2, 231, 0]
+   ]
+  },
+  "lobster": {
+   "kind": "fish",
+   "rows": [
+    ["Azshara", 3581, 8531, 0],
+    ["Eastern Plaguelands", 2, 231, 0]
+   ]
+  },
+  "lightning-eel": {
+   "kind": "fish",
+   "rows": [
+    ["Mount Hyjal", 2419, 8091, 0],
+    ["Feralas", 1835, 28501, 0],
+    ["Deadwind Pass", 562, 1083, 0],
+    ["Western Plaguelands", 351, 2670, 0],
+    ["Moonglade", 279, 3904, 0],
+    ["The Hinterlands", 142, 3778, 0],
+    ["Eastern Plaguelands", 94, 231, 0],
+    ["Alterac Valley", 86, 552, 0],
+    ["Winterspring", 66, 196, 0],
+    ["Felwood", 23, 524, 0],
+    ["Un'Goro Crater", 18, 117, 0],
+    ["Azshara", 12, 8531, 0],
+    ["The Shaper's Terrace", 2, 20, 0],
+    ["Ashenvale", 1, 33196, 0],
+    ["Krol'dok Stronghold", 1, 15, 0],
+    ["Silithus", 130, 978, 1],
+    ["Burning Steppes", 16, 178, 1],
+    ["Orgrimmar", 4, 88562, 1],
+    ["Dustwallow Marsh", 3, 186285, 1],
+    ["Stormwind City", 2, 119862, 1],
+    ["Elwynn Forest", 1, 61918, 1],
+    ["Westfall", 1, 33426, 1],
+    ["Tirisfal Glades", 1, 16503, 1]
+   ]
+  },
+  "armorfish": {
+   "kind": "fish",
+   "rows": [
+    ["Mount Hyjal", 2855, 8091, 0],
+    ["Deadwind Pass", 424, 1083, 0],
+    ["Feralas", 201, 28501, 0],
+    ["Alterac Valley", 146, 552, 0],
+    ["Eastern Plaguelands", 131, 231, 0],
+    ["Winterspring", 97, 196, 0],
+    ["The Shaper's Terrace", 1, 20, 0],
+    ["Silithus", 109, 978, 1],
+    ["Burning Steppes", 5, 178, 1],
+    ["Western Plaguelands", 4, 204918, 1],
+    ["Dustwallow Marsh", 3, 186285, 1],
+    ["Felwood", 1, 27088, 1]
+   ]
+  },
+  "clam": {
+   "kind": "fish",
+   "rows": [
+    ["Tanaris", 4913, 38528, 0],
+    ["Azshara", 2226, 8531, 0],
+    ["Feralas", 1206, 28501, 0],
+    ["The Hinterlands", 527, 3778, 0],
+    ["Stranglethorn Vale", 43, 114933, 0],
+    ["Eastern Plaguelands", 2, 231, 0]
+   ]
+  },
+  "ahi": {
+   "kind": "fish",
+   "rows": [
+    ["Feralas", 908, 28501, 0]
+   ]
+  },
+  "mahi": {
+   "kind": "fish",
+   "rows": [
+    ["Swamp of Sorrows", 874, 5980, 0]
+   ]
+  },
+  "striker": {
+   "kind": "fish",
+   "rows": [
+    ["Desolace", 886, 24144, 0]
+   ]
+  },
+  "sailfin": {
+   "kind": "fish",
+   "rows": [
+    ["Stranglethorn Vale", 908, 114933, 0]
+   ]
+  },
+  "tastyfish": {
+   "kind": "fish",
+   "rows": [
+    ["Stranglethorn Vale", 5866, 114933, 0]
+   ]
+  },
+  "message-in-a-bottle": {
+   "kind": "container",
+   "rows": [
+    ["Darkshore", 197, 79247, 0],
+    ["The Barrens", 185, 62653, 0],
+    ["Wetlands", 120, 22833, 0],
+    ["Hillsbrad Foothills", 62, 44699, 0],
+    ["Stormwind City", 51, 76569, 0],
+    ["Ashenvale", 41, 33196, 0],
+    ["Westfall", 28, 13673, 0],
+    ["Silverpine Forest", 22, 18440, 0]
+   ]
+  },
+  "dented-crate": {
+   "kind": "container",
+   "rows": [
+    ["Darkshore", 228, 79247, 0],
+    ["The Barrens", 182, 62653, 0],
+    ["Stormwind City", 41, 76569, 0],
+    ["Westfall", 31, 13673, 0],
+    ["Silverpine Forest", 17, 18440, 0]
+   ]
+  },
+  "waterlogged-crate": {
+   "kind": "container",
+   "rows": [
+    ["Wetlands", 136, 22833, 0],
+    ["Hillsbrad Foothills", 52, 44699, 0],
+    ["Ashenvale", 34, 33196, 0]
+   ]
+  },
+  "sealed-crate": {
+   "kind": "container",
+   "rows": [
+    ["Stranglethorn Vale", 496, 114933, 0],
+    ["Dustwallow Marsh", 302, 62688, 0],
+    ["Riverglades", 78, 26731, 0],
+    ["Desolace", 52, 24144, 0],
+    ["Swamp of Sorrows", 43, 5980, 0],
+    ["Arathi Highlands", 4, 10283, 0],
+    ["Tanaris", 16, 377316, 1]
+   ]
+  },
+  "heavy-crate": {
+   "kind": "container",
+   "rows": [
+    ["Tanaris", 112, 38528, 0],
+    ["Azshara", 76, 8531, 0],
+    ["Feralas", 27, 28501, 0],
+    ["The Hinterlands", 7, 3778, 0]
+   ]
+  },
+  "battered-chest": {
+   "kind": "container",
+   "rows": [
+    ["Durotar", 250, 13864, 0],
+    ["Teldrassil", 167, 12580, 0],
+    ["Tirisfal Glades", 17, 22842, 0]
+   ]
+  },
+  "small-chest": {
+   "kind": "container",
+   "rows": [
+    ["Darkshore", 228, 79247, 0],
+    ["The Barrens", 207, 62653, 0],
+    ["Stormwind City", 49, 76569, 0],
+    ["Westfall", 35, 13673, 0],
+    ["Silverpine Forest", 18, 18440, 0]
+   ]
+  },
+  "tightly-sealed-trunk": {
+   "kind": "container",
+   "rows": [
+    ["The Barrens", 3450, 62653, 0],
+    ["Darkshore", 1941, 79247, 0],
+    ["Silverpine Forest", 1135, 18440, 0],
+    ["Westfall", 1118, 13673, 0],
+    ["Loch Modan", 606, 13820, 0],
+    ["Redridge Mountains", 272, 27217, 0]
+   ]
+  },
+  "watertight-trunk": {
+   "kind": "container",
+   "rows": [
+    ["Hillsbrad Foothills", 3739, 44699, 0],
+    ["Stonetalon Mountains", 2001, 34799, 0],
+    ["Wetlands", 933, 22833, 0],
+    ["Ashenvale", 459, 33196, 0]
+   ]
+  },
+  "iron-bound-trunk": {
+   "kind": "container",
+   "rows": [
+    ["Stranglethorn Vale", 5984, 114933, 0],
+    ["Dustwallow Marsh", 1592, 62688, 0],
+    ["Alterac Mountains", 1256, 12780, 0],
+    ["Desolace", 1002, 24144, 0],
+    ["Riverglades", 669, 26731, 0],
+    ["The Barrens", 483, 62653, 0],
+    ["Arathi Highlands", 118, 10283, 0],
+    ["Silverpine Forest", 3, 18440, 0]
+   ]
+  },
+  "mithril-bound-trunk": {
+   "kind": "container",
+   "rows": [
+    ["Stranglethorn Vale", 5861, 114933, 0],
+    ["Tanaris", 3270, 38528, 0],
+    ["Riverglades", 2419, 26731, 0],
+    ["Feralas", 1279, 28501, 0],
+    ["Azshara", 1051, 8531, 0],
+    ["Mount Hyjal", 56, 8091, 0]
+   ]
+  },
+  "small-locked-chest": {
+   "kind": "container",
+   "rows": [
+    ["Wetlands", 124, 22833, 0],
+    ["Hillsbrad Foothills", 59, 44699, 0],
+    ["Ashenvale", 53, 33196, 0]
+   ]
+  },
+  "sturdy-locked-chest": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["Stranglethorn Vale", 388, 114933, 0],
+    ["Dustwallow Marsh", 172, 62688, 0],
+    ["Riverglades", 50, 26731, 0],
+    ["Tanaris", 13, 377316, 1],
+    ["Swamp of Sorrows", 33, 5980, 0],
+    ["Desolace", 19, 24144, 0]
+   ]
+  },
+  "ironbound-locked-chest": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["The Hinterlands", 264, 169085, 1],
+    ["Tanaris", 139, 38528, 0],
+    ["Azshara", 23, 8531, 0],
+    ["Feralas", 11, 28501, 0]
+   ]
+  },
+  "reinforced-locked-chest": {
+   "kind": "container",
+   "rows": []
+  },
+  "bloated-smallfish": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["Elwynn Forest", 38, 41403, 0],
+    ["Zephras Isle", 32, 27468, 0],
+    ["Tirisfal Glades", 23, 22842, 0],
+    ["Dun Morogh", 21, 16997, 0],
+    ["Mulgore", 20, 20208, 0],
+    ["Durotar", 8, 13864, 0],
+    ["Teldrassil", 4, 12580, 0]
+   ]
+  },
+  "bloated-mud-snapper": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["Stormwind City", 35, 76569, 0],
+    ["Orgrimmar", 22, 47470, 0],
+    ["Thunder Bluff", 15, 33644, 0],
+    ["Undercity", 13, 18383, 0],
+    ["Ironforge", 13, 17793, 0],
+    ["The Barrens", 11, 62653, 0],
+    ["Darkshore", 9, 79247, 0],
+    ["Darnassus", 5, 12233, 0]
+   ]
+  },
+  "bloated-catfish": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["Stonetalon Mountains", 14, 34799, 0],
+    ["Redridge Mountains", 11, 27217, 0],
+    ["Hillsbrad Foothills", 13, 44699, 0],
+    ["Ashenvale", 11, 33196, 0]
+   ]
+  },
+  "bloated-trout": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["Stranglethorn Vale", 27, 114933, 0],
+    ["Arathi Highlands", 11, 10283, 0],
+    ["Desolace", 8, 24144, 0],
+    ["Dustwallow Marsh", 7, 62688, 0]
+   ]
+  },
+  "bloated-redgill": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["The Hinterlands", 26, 169085, 1],
+    ["Moonglade", 114, 3904, 0],
+    ["Hillsbrad Foothills", 36, 44699, 0],
+    ["Feralas", 67, 28501, 0],
+    ["Stonetalon Mountains", 31, 34799, 0],
+    ["Felwood", 6, 27088, 1],
+    ["Western Plaguelands", 8, 2670, 0],
+    ["Ashenvale", 8, 33196, 0],
+    ["Un'Goro Crater", 3, 17774, 1]
+   ]
+  },
+  "bloated-salmon": {
+   "kind": "container",
+   "collected": "2026-11-19",
+   "note": "Wowhead blocked the 2026-12-08 refresh; counts scaled to the zone totals of 2026-12-08. Rows whose total is larger than the zone total of 2026-12-08 are marked Classic Era.",
+   "rows": [
+    ["Mount Hyjal", 54, 8091, 0],
+    ["Winterspring", 12, 47183, 1],
+    ["Eastern Plaguelands", 6, 28285, 1],
+    ["Feralas", 6, 534356, 1],
+    ["Deadwind Pass", 5, 22586, 1]
+   ]
+  }
+ }
+}

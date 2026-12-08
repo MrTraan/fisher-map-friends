@@ -2,7 +2,8 @@
 //
 //   node scripts/build-glows.ts
 //
-// Writes public/maps/glow/<zone id>.png and src/data/zoneGlows.ts.
+// Writes public/maps/glow/<zone id>.png and src/data/zoneGlows.ts. Run scripts/trace-glows.ts
+// afterwards to redraw the zone outlines from the new images.
 //
 // Where the data comes from:
 // - scripts/zone-highlights.json lists, for every zone, which game image is its highlight
@@ -135,6 +136,6 @@ writeFileSync(
     `// Images are in public/maps/glow/<zone id>.png: white, with the glow strength as transparency.\n` +
     `// Each entry is where the image sits on its continent map: x, y, width, height in pixels.\n\n` +
     `export const ZONE_GLOWS: Record<string, [number, number, number, number]> = {\n${rows.join('\n')}\n}\n\n` +
-    `export const glowUrl = (zoneId: string) => \`/maps/glow/\${zoneId}.png\`\n`,
+    `export const glowUrl = (zoneId: string) => \`\${import.meta.env.BASE_URL}maps/glow/\${zoneId}.png\`\n`,
 )
 console.log(`wrote ${rows.length} glows`)

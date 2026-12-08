@@ -13,6 +13,7 @@ export function share(pct: number, lang: Lang, compact = false) {
 const en = {
   // Header
   language: 'Language',
+  close: 'Close (Esc)',
   tagline: 'Fishing in WoW Forever',
   searchPlaceholder: 'Search a fish, crate or item…',
   nothingFound: 'Nothing found',
@@ -82,6 +83,7 @@ export type Strings = typeof en
 
 const fr: Strings = {
   language: 'Langue',
+  close: 'Fermer (Échap)',
   tagline: 'La pêche dans WoW Forever',
   searchPlaceholder: 'Chercher un poisson, une caisse ou un objet…',
   nothingFound: 'Aucun résultat',
