@@ -1,8 +1,9 @@
 // Finds where in a zone to level skinning: the circles with the most beasts that give points.
 
+import { MAP_HEIGHT, MAP_WIDTH } from '../../data/mapArt'
 import type { Beast } from '../../data/types'
 import { beastsIn } from './catalog'
-import { MAP_HEIGHT, MAP_WIDTH, placesIn } from './places'
+import { placesIn } from './places'
 import { chanceAt, colourAt, type Colour } from './rules'
 
 export const SPOT_RADIUS = 45 // on the zone's map image

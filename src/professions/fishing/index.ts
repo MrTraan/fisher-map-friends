@@ -18,7 +18,7 @@ export const fishing: Profession = {
       tier: tier === -1 ? TIERS.length - 1 : tier,
       locked,
       label: locked ? t.needs(minSkill) : `${minSkill}/${noGetawaySkill}`,
-      description: t.zoneLabel(zoneName(zone, lang), minSkill),
+      description: t.fishing.zoneLabel(zoneName(zone, lang), minSkill),
     }
   },
   knows,

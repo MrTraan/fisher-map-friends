@@ -20,11 +20,7 @@ const en = {
     text: 'Something went wrong. Reloading the page usually helps.',
     reload: 'Reload the page',
   },
-  kindFish: 'Fish',
-  kindContainer: 'Crate or chest',
-  kindLoot: 'Loot',
-  kindBeast: 'Beast',
-  kindZone: 'Zone',
+  kinds: { fish: 'Fish', container: 'Crate or chest', loot: 'Loot', beast: 'Beast', zone: 'Zone' },
 
   // What differs from one profession's tab to another's
   professions: 'Professions',
@@ -60,7 +56,6 @@ const en = {
     nothingHere: 'Nothing logged here.',
     catchesLabel: 'Catches',
     skinsLabel: 'Beasts skinned',
-    catches: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'catch' : 'catches'}`,
     skins: (n: number, lang: Lang) => `${n.toLocaleString(lang)} skinned`,
     entries: (n: number, lang: Lang) => `${n.toLocaleString(lang)} logged`,
     days: (n: number, from: string, to: string) => `${n} days, from ${from} to ${to}`,
@@ -77,6 +72,45 @@ const en = {
     mySkill: 'My fishing skill',
     skillPlaceholder: 'e.g. 150',
     lockedHint: 'Faded zones need more skill than yours to cast.',
+
+    // Map
+    legend: 'Skill for no getaways',
+    legendHover: 'Hover a zone for its name and "skill to cast / skill for no getaways".',
+    footnote:
+      'Where fish and crates are caught comes from the "Fished in" catch reports in Wowhead\'s WoW Forever database. ' +
+      'Skill levels, pools and crate contents are still Classic-era data, and fish new in Forever are missing.',
+    zoneLabel: (name: string, skill: number) => `${name}, skill ${skill} to cast`,
+
+    // Details
+    pickTitle: 'Pick a zone or search',
+    tryThese: 'For example',
+    pickText:
+      'Click a zone to see its fish, pools and crates. Search for a fish, a crate, or an item such as ' +
+      '"Aquamarine" to light up every zone where you can get it.',
+    classicOnly: 'Classic data, not confirmed in Forever',
+    reports: (catches: number, pct: number, lang: Lang) =>
+      `${catches.toLocaleString(lang)} ${catches === 1 ? 'catch' : 'catches'}${catches < 10 ? ' (few)' : ''} · ${share(pct, lang)} of all catches here`,
+    skillShort: (cast: number, noGetaway: number, estimated?: boolean) =>
+      `cast at ${cast}, no getaways at ${noGetaway}${estimated ? ' (estimated)' : ''}`,
+    fewReports: 'few reports',
+    castFrom: 'Cast from',
+    noGetawayFrom: 'No getaways from',
+    skillEstimatedNote: 'Skill levels estimated from the fish caught here.',
+    noReports: 'No catches reported in WoW Forever yet.',
+    fishHeading: 'Fish',
+    noCatch: 'No catch recorded yet.',
+    poolsHeading: 'Pools (Classic data)',
+    containersHeading: 'Crates, chests and bloated fish',
+    canContain: 'Can contain',
+    whereToCatch: (n: number) => `Where to catch it (${n} zones)`,
+    bloatedHeading: 'Rare bloated version',
+    /** Text around a fish name. */
+    rareCatchWith: ['A rare catch wherever you catch ', '.'] as [string, string],
+    canContainClassic: 'Can contain (Classic data)',
+    whereToFish: (n: number) => `Where to fish it up (${n} zones)`,
+    foundInside: 'Found inside',
+    rareCatchWithShort: (fish: string) => `Rare catch with ${fish}`,
+    fromPools: 'Fished from pools',
   },
   skinning: {
     tab: 'Skinning',
@@ -144,7 +178,6 @@ const en = {
     leatherMore: 'Search at the top for hides and scales.',
 
     // Map of one zone
-    worldMap: 'World map',
     showAll: 'Show all beasts of the zone',
     seenPlace: 'Seen in Forever',
     classicPlace: 'Classic data only',
@@ -166,52 +199,15 @@ const en = {
   zonesAs: 'Zones as',
   zonesAsLabel: 'How zones are drawn',
   modes: { glow: 'Glow', shapes: 'Shapes', dots: 'Dots' },
-  legend: 'Skill for no getaways',
-  legendHover: 'Hover a zone for its name and "skill to cast / skill for no getaways".',
   notOnMap: 'Not on the map:',
-  footnote:
-    'Where fish and crates are caught comes from the "Fished in" catch reports in Wowhead\'s WoW Forever database. ' +
-    'Skill levels, pools and crate contents are still Classic-era data, and fish new in Forever are missing.',
+  worldMap: 'World map',
   mapOf: (name: string) => `Map of ${name}`,
   needs: (skill: number) => `needs ${skill}`,
-  zoneLabel: (name: string, skill: number) => `${name}, skill ${skill} to cast`,
 
-  // Details
-  pickTitle: 'Pick a zone or search',
-  tryThese: 'For example',
-  pickText:
-    'Click a zone to see its fish, pools and crates. Search for a fish, a crate, or an item such as ' +
-    '"Aquamarine" to light up every zone where you can get it.',
+  // Panel
   viewOnWowhead: 'View on Wowhead ↗',
-  classicOnly: 'Classic data, not confirmed in Forever',
-  reports: (catches: number, pct: number, lang: Lang) =>
-    `${catches.toLocaleString(lang)} ${catches === 1 ? 'catch' : 'catches'}${catches < 10 ? ' (few)' : ''} · ${share(pct, lang)} of all catches here`,
-  skillShort: (cast: number, noGetaway: number, estimated?: boolean) =>
-    `cast at ${cast}, no getaways at ${noGetaway}${estimated ? ' (estimated)' : ''}`,
   catches: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'catch' : 'catches'}`,
-  fewReports: 'few reports',
-  castFrom: 'Cast from',
-  noGetawayFrom: 'No getaways from',
-  skillEstimatedNote: 'Skill levels estimated from the fish caught here.',
-  noReports: 'No catches reported in WoW Forever yet.',
-  zone: 'Zone',
   zoneNew: 'Zone · new in Forever',
-  fishHeading: 'Fish',
-  noCatch: 'No catch recorded yet.',
-  poolsHeading: 'Pools (Classic data)',
-  containersHeading: 'Crates, chests and bloated fish',
-  fish: 'Fish',
-  canContain: 'Can contain',
-  whereToCatch: (n: number) => `Where to catch it (${n} zones)`,
-  bloatedHeading: 'Rare bloated version',
-  /** Text around a fish name. */
-  rareCatchWith: ['A rare catch wherever you catch ', '.'] as [string, string],
-  canContainClassic: 'Can contain (Classic data)',
-  whereToFish: (n: number) => `Where to fish it up (${n} zones)`,
-  loot: 'Loot',
-  foundInside: 'Found inside',
-  rareCatchWithShort: (fish: string) => `Rare catch with ${fish}`,
-  fromPools: 'Fished from pools',
 }
 
 export type Strings = typeof en
@@ -225,11 +221,7 @@ const fr: Strings = {
     text: 'Un problème est survenu. Recharger la page suffit en général.',
     reload: 'Recharger la page',
   },
-  kindFish: 'Poisson',
-  kindContainer: 'Caisse ou coffre',
-  kindLoot: 'Butin',
-  kindBeast: 'Bête',
-  kindZone: 'Zone',
+  kinds: { fish: 'Poisson', container: 'Caisse ou coffre', loot: 'Butin', beast: 'Bête', zone: 'Zone' },
 
   professions: 'Métiers',
   log: {
@@ -263,7 +255,6 @@ const fr: Strings = {
     nothingHere: 'Rien de noté ici.',
     catchesLabel: 'Prises',
     skinsLabel: 'Bêtes dépecées',
-    catches: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'prise' : 'prises'}`,
     skins: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'dépecée' : 'dépecées'}`,
     entries: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'note' : 'notes'}`,
     days: (n: number, from: string, to: string) => `${n} jours, du ${from} au ${to}`,
@@ -280,6 +271,42 @@ const fr: Strings = {
     mySkill: 'Ma compétence de pêche',
     skillPlaceholder: 'ex. 150',
     lockedHint: 'Les zones pâles demandent plus de compétence que la vôtre pour pêcher.',
+
+    legend: 'Compétence sans perte',
+    legendHover: 'Survolez une zone pour voir son nom et « compétence pour pêcher / pour ne plus perdre de poisson ».',
+    footnote:
+      'Les lieux de pêche des poissons et des caisses viennent des relevés « Pêché dans » de la base WoW Forever de Wowhead. ' +
+      'Les niveaux de compétence, les bancs et le contenu des caisses sont encore des données de Classic, et les poissons ' +
+      'nouveaux dans Forever manquent.',
+    zoneLabel: (name: string, skill: number) => `${name}, compétence ${skill} pour pêcher`,
+    pickTitle: 'Choisissez une zone ou cherchez',
+    tryThese: 'Par exemple',
+    pickText:
+      'Cliquez sur une zone pour voir ses poissons, ses bancs et ses caisses. Cherchez un poisson, une caisse ou un objet ' +
+      'comme « Aigue-marine » pour éclairer toutes les zones où l’obtenir.',
+    classicOnly: 'Données de Classic, non confirmées dans Forever',
+    reports: (catches: number, pct: number, lang: Lang) =>
+      `${catches.toLocaleString(lang)} ${catches === 1 ? 'prise' : 'prises'}${catches < 10 ? ' (peu)' : ''} · ${share(pct, lang)} des prises ici`,
+    skillShort: (cast: number, noGetaway: number, estimated?: boolean) =>
+      `pêche à ${cast}, plus de poisson perdu à ${noGetaway}${estimated ? ' (estimé)' : ''}`,
+    fewReports: 'peu de relevés',
+    castFrom: 'Pêche dès',
+    noGetawayFrom: 'Sans perte dès',
+    skillEstimatedNote: 'Compétences estimées d’après les poissons pêchés ici.',
+    noReports: 'Aucune prise signalée dans WoW Forever pour l’instant.',
+    fishHeading: 'Poissons',
+    noCatch: 'Aucune prise enregistrée pour l’instant.',
+    poolsHeading: 'Bancs (données de Classic)',
+    containersHeading: 'Caisses, coffres et poissons boursouflés',
+    canContain: 'Peut contenir',
+    whereToCatch: (n: number) => `Où le pêcher (${n} zones)`,
+    bloatedHeading: 'Version boursouflée rare',
+    rareCatchWith: ['Une prise rare partout où l’on pêche : ', '.'],
+    canContainClassic: 'Peut contenir (données de Classic)',
+    whereToFish: (n: number) => `Où le pêcher (${n} zones)`,
+    foundInside: 'Se trouve dans',
+    rareCatchWithShort: (fish: string) => `Prise rare avec : ${fish}`,
+    fromPools: 'Pêché dans les bancs',
   },
   skinning: {
     tab: 'Dépeçage',
@@ -342,7 +369,6 @@ const fr: Strings = {
     leatherWhere: 'Où trouver du cuir',
     leatherMore: 'Cherchez les peaux et les écailles en haut de la page.',
 
-    worldMap: 'Carte du monde',
     showAll: 'Montrer toutes les bêtes de la zone',
     seenPlace: 'Vu dans Forever',
     classicPlace: 'Données de Classic seulement',
@@ -362,51 +388,14 @@ const fr: Strings = {
   zonesAs: 'Zones en',
   zonesAsLabel: 'Affichage des zones',
   modes: { glow: 'Halo', shapes: 'Formes', dots: 'Points' },
-  legend: 'Compétence sans perte',
-  legendHover: 'Survolez une zone pour voir son nom et « compétence pour pêcher / pour ne plus perdre de poisson ».',
   notOnMap: 'Hors carte :',
-  footnote:
-    'Les lieux de pêche des poissons et des caisses viennent des relevés « Pêché dans » de la base WoW Forever de Wowhead. ' +
-    'Les niveaux de compétence, les bancs et le contenu des caisses sont encore des données de Classic, et les poissons ' +
-    'nouveaux dans Forever manquent.',
+  worldMap: 'Carte du monde',
   mapOf: (name: string) => `Carte : ${name}`,
   needs: (skill: number) => `requiert ${skill}`,
-  zoneLabel: (name: string, skill: number) => `${name}, compétence ${skill} pour pêcher`,
 
-  pickTitle: 'Choisissez une zone ou cherchez',
-  tryThese: 'Par exemple',
-  pickText:
-    'Cliquez sur une zone pour voir ses poissons, ses bancs et ses caisses. Cherchez un poisson, une caisse ou un objet ' +
-    'comme « Aigue-marine » pour éclairer toutes les zones où l’obtenir.',
   viewOnWowhead: 'Voir sur Wowhead ↗',
-  classicOnly: 'Données de Classic, non confirmées dans Forever',
-  reports: (catches: number, pct: number, lang: Lang) =>
-    `${catches.toLocaleString(lang)} ${catches === 1 ? 'prise' : 'prises'}${catches < 10 ? ' (peu)' : ''} · ${share(pct, lang)} des prises ici`,
-  skillShort: (cast: number, noGetaway: number, estimated?: boolean) =>
-    `pêche à ${cast}, plus de poisson perdu à ${noGetaway}${estimated ? ' (estimé)' : ''}`,
   catches: (n: number, lang: Lang) => `${n.toLocaleString(lang)} ${n === 1 ? 'prise' : 'prises'}`,
-  fewReports: 'peu de relevés',
-  castFrom: 'Pêche dès',
-  noGetawayFrom: 'Sans perte dès',
-  skillEstimatedNote: 'Compétences estimées d’après les poissons pêchés ici.',
-  noReports: 'Aucune prise signalée dans WoW Forever pour l’instant.',
-  zone: 'Zone',
   zoneNew: 'Zone · nouvelle dans Forever',
-  fishHeading: 'Poissons',
-  noCatch: 'Aucune prise enregistrée pour l’instant.',
-  poolsHeading: 'Bancs (données de Classic)',
-  containersHeading: 'Caisses, coffres et poissons boursouflés',
-  fish: 'Poisson',
-  canContain: 'Peut contenir',
-  whereToCatch: (n: number) => `Où le pêcher (${n} zones)`,
-  bloatedHeading: 'Version boursouflée rare',
-  rareCatchWith: ['Une prise rare partout où l’on pêche : ', '.'],
-  canContainClassic: 'Peut contenir (données de Classic)',
-  whereToFish: (n: number) => `Où le pêcher (${n} zones)`,
-  loot: 'Butin',
-  foundInside: 'Se trouve dans',
-  rareCatchWithShort: (fish: string) => `Prise rare avec : ${fish}`,
-  fromPools: 'Pêché dans les bancs',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, fr }

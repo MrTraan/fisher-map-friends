@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react'
+import { GameMap, MapLabel } from '../../components/GameMap'
+import { MAP_HEIGHT, MAP_WIDTH } from '../../data/mapArt'
 import type { Beast } from '../../data/types'
 import { beastName, zoneName } from '../../i18n/names'
 import { useLang } from '../../i18n/useLang'
-import { asset } from '../../lib/asset'
 import type { ZoneMapProps } from '../types'
-import { beastById, beastsIn } from './catalog'
+import { beastById, beastsIn, range } from './catalog'
 import { Difficulty } from './Difficulty'
-import { MAP_HEIGHT, MAP_WIDTH, placesIn, type Place } from './places'
+import { placesIn, type Place } from './places'
 import { colourAt, levelingSkill, USEFUL, type Colour } from './rules'
 import { bestSpots, SPOT_RADIUS } from './spots'
 
 const NAMED = 3 // beasts named for each spot
-const FLIP = 700 // labels of dots further right than this go on their left
 
 interface Dot extends Place {
   key: string
@@ -43,12 +43,11 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
   const label = dots.find((d) => d.key === hovered)
 
   const name = zoneName(zone, lang)
-  const flip = label !== undefined && label.x > FLIP
   return (
     <>
       <div className="zone-map-bar">
         <button type="button" onClick={() => onSelect(beast ? { type: 'beast', id: beast.id } : null)}>
-          ‹ {t.skinning.worldMap}
+          ‹ {t.worldMap}
         </button>
         <h2>
           {beast ? (
@@ -62,52 +61,46 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
         </h2>
       </div>
 
-      <div className="zone-map">
-        <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label={t.mapOf(name)}>
-          <image
-            key={lang + zone.id}
-            href={asset(`maps/zones/${lang}/${zone.id}.webp`)}
-            width={MAP_WIDTH}
-            height={MAP_HEIGHT}
-            onError={(e) => (e.currentTarget.style.display = 'none')} // rather than a huge "broken image" sign
-          />
-          {spots.map((s, i) => (
-            <circle key={i} className="spot" cx={s.x} cy={s.y} r={SPOT_RADIUS} />
-          ))}
-          {dots.map((d) => (
-            <g
-              key={d.key}
-              className={['place', d.colour ?? 'plain', d.seen ? 'seen' : 'classic', d.faded ? 'faded' : ''].join(' ')}
-              onMouseEnter={() => setHovered(d.key)}
-              onMouseLeave={() => setHovered(null)}
-              onClick={() => onSelect({ type: 'beast', id: d.beast.id, zone: zone.id })}
-            >
-              <circle className="halo" cx={d.x} cy={d.y} r={beast ? 16 : 10} />
-              <circle className="core" cx={d.x} cy={d.y} r={d.faded ? 2.5 : beast ? 6 : 4} />
-            </g>
-          ))}
-          {spots.map((s, i) => (
-            <g key={i} className="spot-number" transform={`translate(${s.x} ${Math.max(s.y - SPOT_RADIUS, 14)})`}>
-              <circle r={12} />
-              <text y={5} textAnchor="middle">
-                {i + 1}
-              </text>
-            </g>
-          ))}
-          {label && (
-            <text className="place-label" x={label.x + (flip ? -13 : 13)} y={Math.max(label.y, 16)} textAnchor={flip ? 'end' : 'start'}>
-              {beastName(label.beast, lang)}
-              <tspan className="place-detail" x={label.x + (flip ? -13 : 13)} dy={17}>
-                {[
-                  t.skinning.level(label.beast.levels[0] === label.beast.levels[1] ? `${label.beast.levels[0]}` : label.beast.levels.join('–')),
-                  label.colour && t.skinning.colours[label.colour],
-                  !label.seen && t.skinning.classicData,
-                ].filter(Boolean).join(' · ')}
-              </tspan>
+      <GameMap zone={zone}>
+        {spots.map((s, i) => (
+          <circle key={i} className="spot" cx={s.x} cy={s.y} r={SPOT_RADIUS} />
+        ))}
+        {dots.map((d) => (
+          <g
+            key={d.key}
+            className={['place', d.colour ?? 'plain', d.seen ? 'seen' : 'classic', d.faded ? 'faded' : ''].join(' ')}
+            onMouseEnter={() => setHovered(d.key)}
+            onMouseLeave={() => setHovered(null)}
+            onClick={() => onSelect({ type: 'beast', id: d.beast.id, zone: zone.id })}
+          >
+            <circle className="halo" cx={d.x} cy={d.y} r={beast ? 16 : 10} />
+            <circle className="core" cx={d.x} cy={d.y} r={d.faded ? 2.5 : beast ? 6 : 4} />
+          </g>
+        ))}
+        {spots.map((s, i) => (
+          <g key={i} className="spot-number" transform={`translate(${s.x} ${Math.max(s.y - SPOT_RADIUS, 14)})`}>
+            <circle r={12} />
+            <text y={5} textAnchor="middle">
+              {i + 1}
             </text>
-          )}
-        </svg>
-      </div>
+          </g>
+        ))}
+        {label && (
+          <MapLabel
+            x={label.x}
+            y={label.y}
+            gap={13}
+            lines={[
+              beastName(label.beast, lang),
+              [
+                t.skinning.level(range(label.beast.levels)),
+                label.colour && t.skinning.colours[label.colour],
+                !label.seen && t.skinning.classicData,
+              ].filter(Boolean).join(' · '),
+            ]}
+          />
+        )}
+      </GameMap>
 
       {spots.length > 0 && at !== null && (
         <section className="spots">

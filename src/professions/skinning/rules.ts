@@ -28,6 +28,16 @@ export function steps(beast: Beast) {
   return { orange, yellow: base + 25, green: base + 50, grey: base + 100 }
 }
 
+/** The colours in which a beast gives points: each one's first skill, and the next one's. */
+export function bandsOf(beast: Beast): [colour: Colour, from: number, to: number][] {
+  const s = steps(beast)
+  return [
+    ['orange', s.orange, s.yellow],
+    ['yellow', s.yellow, s.green],
+    ['green', s.green, s.grey],
+  ]
+}
+
 export function colourAt(beast: Beast, skill: number): Colour {
   const s = steps(beast)
   return skill < s.orange ? 'red' : skill < s.yellow ? 'orange' : skill < s.green ? 'yellow' : skill < s.grey ? 'green' : 'grey'

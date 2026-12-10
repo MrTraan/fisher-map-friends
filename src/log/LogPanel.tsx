@@ -1,5 +1,6 @@
 import { BarRow } from '../components/BarRow'
 import { ItemIcon } from '../components/ItemIcon'
+import { Stats } from '../components/Stats'
 import { ZoneLink } from '../components/ZoneLink'
 import type { Zone } from '../data/types'
 import { zoneName } from '../i18n/names'
@@ -60,16 +61,12 @@ export function LogPanel({ entries, zone, pick, onPick, onSelect }: Props) {
     <>
       <p className="kind">{t.log.tab}</p>
       <h2>{zone ? zoneName(zone, lang) : t.log.everywhere}</h2>
-      <div className="stats">
-        <div className="stat">
-          <span className="stat-label">{t.log.catchesLabel}</span>
-          <span className="stat-value">{catches.length.toLocaleString(lang)}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">{t.log.skinsLabel}</span>
-          <span className="stat-value">{skins.length.toLocaleString(lang)}</span>
-        </div>
-      </div>
+      <Stats
+        items={[
+          [t.log.catchesLabel, catches.length.toLocaleString(lang)],
+          [t.log.skinsLabel, skins.length.toLocaleString(lang)],
+        ]}
+      />
       <p className="muted small">
         {entries.length === 0 ? t.log.nothingHere : days.size === 1 ? date(entries[0]) : t.log.days(days.size, date(entries[0]), date(entries[entries.length - 1]))}
       </p>
@@ -86,7 +83,7 @@ export function LogPanel({ entries, zone, pick, onPick, onSelect }: Props) {
                   name={known ? <ZoneLink zone={known} onSelect={onSelect} /> : logZoneName(id, lang)}
                   value={here.length.toLocaleString(lang)}
                   bar={here.length / zones[0][1].length}
-                  detail={[caught > 0 && t.log.catches(caught, lang), caught < here.length && t.log.skins(here.length - caught, lang)]
+                  detail={[caught > 0 && t.catches(caught, lang), caught < here.length && t.log.skins(here.length - caught, lang)]
                     .filter(Boolean)
                     .join(' · ')}
                 />

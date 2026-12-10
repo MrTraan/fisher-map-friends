@@ -128,7 +128,7 @@ export function LogPage({ selection, onSelect }: { selection: Selection | null; 
         <div className="zone-map-bar">
           {zone && (
             <button type="button" onClick={() => onSelect(null)}>
-              ‹ {t.skinning.worldMap}
+              ‹ {t.worldMap}
             </button>
           )}
           {zone && <h2>{zoneName(zone, lang)}</h2>}

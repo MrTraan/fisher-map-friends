@@ -7,6 +7,7 @@ export function ItemIcon({ name, large = false }: { name: string; large?: boolea
   if (!src) return null
   return (
     <img
+      key={src} // another icon starts afresh if this one could not be loaded
       className={large ? 'item-icon large' : 'item-icon'}
       src={src}
       alt=""

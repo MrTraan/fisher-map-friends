@@ -1,9 +1,5 @@
 import { PLACES } from '../../data/skinningPlaces'
 
-// Size of the zone map images.
-export const MAP_WIDTH = 1002
-export const MAP_HEIGHT = 668
-
 /** A place a beast is known at, in percent of its zone's map. */
 export interface Place {
   x: number

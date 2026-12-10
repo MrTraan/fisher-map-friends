@@ -1,5 +1,6 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment } from 'react'
 import { BarRow } from '../../components/BarRow'
+import { Stats } from '../../components/Stats'
 import { ZoneLink } from '../../components/ZoneLink'
 import type { Beast, Zone } from '../../data/types'
 import { npcUrl } from '../../data/wowhead'
@@ -10,7 +11,7 @@ import type { PanelProps } from '../types'
 import { beastById, beastsIn, bestZones, coloursIn, leatherIn, leatherOf, LEATHERS, levelRange, PATH, places, range, seenInForever, zonesOf, type PathStep } from './catalog'
 import { Difficulty } from './Difficulty'
 import { LeatherDetail, LeatherLink, LeatherSection } from './Leather'
-import { colourAt, levelingSkill, MAX_SKILL, orangePerPoint, steps, USEFUL, type Colour } from './rules'
+import { bandsOf, colourAt, levelingSkill, MAX_SKILL, orangePerPoint, steps, USEFUL } from './rules'
 
 type OnSelect = PanelProps['onSelect']
 
@@ -18,16 +19,10 @@ const BEST = 6 // zones listed for the player's skill
 
 /** The skills at which a beast gives points, on a bar from 1 to 300, with a mark at the player's. */
 function SkillStrip({ beast, skill }: { beast: Beast; skill: number | null }) {
-  const s = steps(beast)
-  const pct = (v: number) => (100 * Math.min(v, MAX_SKILL)) / MAX_SKILL
-  const bands: [Colour, number, number][] = [
-    ['orange', s.orange === 1 ? 0 : s.orange, s.yellow],
-    ['yellow', s.yellow, s.green],
-    ['green', s.green, s.grey],
-  ]
+  const pct = (v: number) => (v === 1 ? 0 : (100 * Math.min(v, MAX_SKILL)) / MAX_SKILL)
   return (
     <div className="strip" aria-hidden="true">
-      {bands.map(([colour, from, to]) => (
+      {bandsOf(beast).map(([colour, from, to]) => (
         <i key={colour} className={colour} style={{ left: `${pct(from)}%`, width: `${pct(to) - pct(from)}%` }} />
       ))}
       {skill !== null && <b style={{ left: `${pct(skill)}%` }} />}
@@ -47,19 +42,6 @@ function ColourCounts({ zoneId, skill }: { zoneId: string; skill: number }) {
         </Difficulty>
       ))}
     </span>
-  )
-}
-
-function Stats({ items }: { items: [label: string, value: ReactNode][] }) {
-  return (
-    <div className="stats">
-      {items.map(([label, value]) => (
-        <div key={label} className="stat">
-          <span className="stat-label">{label}</span>
-          <span className="stat-value">{value}</span>
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -100,7 +82,7 @@ function ZoneDetail({ zone, skill, onSelect }: { zone: Zone; skill: number | nul
   const useful = at !== null && USEFUL.some((c) => coloursIn(zone.id, at)[c] > 0)
   return (
     <>
-      <p className="kind">{zone.isNew ? t.zoneNew : t.zone}</p>
+      <p className="kind">{zone.isNew ? t.zoneNew : t.kinds.zone}</p>
       <h2>{zoneName(zone, lang)}</h2>
       {beasts.length > 0 && (
         <Stats
@@ -141,14 +123,9 @@ function BeastDetail({ beast, skill, onSelect }: { beast: Beast; skill: number |
   const { lang, t } = useLang()
   const s = steps(beast)
   const zones = zonesOf(beast)
-  const bands: [Colour, number, number][] = [
-    ['orange', s.orange, s.yellow],
-    ['yellow', s.yellow, s.green],
-    ['green', s.green, s.grey],
-  ]
   return (
     <>
-      <p className="kind">{beast.elite ? t.skinning.eliteBeast : t.kindBeast}</p>
+      <p className="kind">{beast.elite ? t.skinning.eliteBeast : t.kinds.beast}</p>
       <h2>{beastName(beast, lang)}</h2>
       <a className="wowhead" href={npcUrl(beast.id, lang)} target="_blank" rel="noreferrer">
         {t.viewOnWowhead}
@@ -158,7 +135,7 @@ function BeastDetail({ beast, skill, onSelect }: { beast: Beast; skill: number |
         <h3>{t.skinning.pointsHeading}</h3>
         <SkillStrip beast={beast} skill={skill} />
         <ul className="rows bands">
-          {bands.filter(([, from]) => from < MAX_SKILL).map(([colour, from, to]) => (
+          {bandsOf(beast).filter(([, from]) => from < MAX_SKILL).map(([colour, from, to]) => (
             <li key={colour}>
               <Difficulty colour={colour} />
               <span>{range([from, Math.min(to, MAX_SKILL) - 1])}</span>

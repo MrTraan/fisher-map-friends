@@ -7,6 +7,7 @@ import { useLang } from '../../i18n/useLang'
 import { containerKind, containerNote, fishNote, itemName, poolName, poolNote, fishingZoneNote, zoneName } from '../../i18n/names'
 import { BarRow } from '../../components/BarRow'
 import { ItemIcon, WowheadLink } from '../../components/ItemIcon'
+import { Stats } from '../../components/Stats'
 import { ZoneLink } from '../../components/ZoneLink'
 import { zoneById, type Selection } from '../../lib/selection'
 import type { PanelProps } from '../types'
@@ -43,11 +44,11 @@ function ShareRow({ name, reports, maxPct, detail }: { name: ReactNode; reports:
       name={name}
       value={reports ? share(pct, lang, true) : '–'}
       bar={reports && pct / maxPct}
-      title={reports ? t.reports(reports[0], pct, lang) : t.classicOnly}
+      title={reports ? t.fishing.reports(reports[0], pct, lang) : t.fishing.classicOnly}
       detail={
         <>
-          {reports ? t.catches(reports[0], lang) : t.classicOnly}
-          {reports && reports[0] < FEW_REPORTS && <span className="few"> · {t.fewReports}</span>}
+          {reports ? t.catches(reports[0], lang) : t.fishing.classicOnly}
+          {reports && reports[0] < FEW_REPORTS && <span className="few"> · {t.fishing.fewReports}</span>}
           {detail && <> · {detail}</>}
         </>
       }
@@ -108,7 +109,7 @@ function Title({ name }: { name: string }) {
  */
 function ZoneList({ zones, onSelect, reports }: { zones: FishingZone[]; onSelect: OnSelect; reports?: (z: FishingZone) => Report | undefined }) {
   const { lang, t } = useLang()
-  if (zones.length === 0) return <p className="muted">{t.noReports}</p>
+  if (zones.length === 0) return <p className="muted">{t.fishing.noReports}</p>
   const rank = (z: FishingZone) => {
     const r = reports?.(z)
     if (!r) return -2
@@ -119,7 +120,7 @@ function ZoneList({ zones, onSelect, reports }: { zones: FishingZone[]; onSelect
       ? rank(b) - rank(a) || a.fishing.minSkill - b.fishing.minSkill
       : a.fishing.minSkill - b.fishing.minSkill || zoneName(a, lang).localeCompare(zoneName(b, lang), lang),
   )
-  const skill = (z: FishingZone) => t.skillShort(z.fishing.minSkill, z.fishing.noGetawaySkill, z.fishing.estimated)
+  const skill = (z: FishingZone) => t.fishing.skillShort(z.fishing.minSkill, z.fishing.noGetawaySkill, z.fishing.estimated)
   if (!reports)
     return (
       <ul className="rows">
@@ -171,24 +172,20 @@ function ZoneDetail({ zone, onSelect }: { zone: FishingZone; onSelect: OnSelect 
   const maxFish = maxShare(catches.map((c) => c.reports))
   return (
     <>
-      <p className="kind">{zone.isNew ? t.zoneNew : t.zone}</p>
+      <p className="kind">{zone.isNew ? t.zoneNew : t.kinds.zone}</p>
       <h2>{zoneName(zone, lang)}</h2>
-      <div className="stats">
-        <div className="stat">
-          <span className="stat-label">{t.castFrom}</span>
-          <span className="stat-value">{zone.fishing.minSkill}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-label">{t.noGetawayFrom}</span>
-          <span className="stat-value">{zone.fishing.noGetawaySkill}</span>
-        </div>
-      </div>
-      {zone.fishing.estimated && <p className="muted small">{t.skillEstimatedNote}</p>}
+      <Stats
+        items={[
+          [t.fishing.castFrom, zone.fishing.minSkill],
+          [t.fishing.noGetawayFrom, zone.fishing.noGetawaySkill],
+        ]}
+      />
+      {zone.fishing.estimated && <p className="muted small">{t.fishing.skillEstimatedNote}</p>}
       {note && <p className="muted small">{note}</p>}
 
       <section>
-        <h3>{t.fishHeading}</h3>
-        {catches.length === 0 && <p className="muted">{t.noCatch}</p>}
+        <h3>{t.fishing.fishHeading}</h3>
+        {catches.length === 0 && <p className="muted">{t.fishing.noCatch}</p>}
         <ul className="share-list">
           {catches.map(({ fish, reports }) => (
             <ShareRow
@@ -203,7 +200,7 @@ function ZoneDetail({ zone, onSelect }: { zone: FishingZone; onSelect: OnSelect 
 
       {pools.length > 0 && (
         <section>
-          <h3>{t.poolsHeading}</h3>
+          <h3>{t.fishing.poolsHeading}</h3>
           <ul className="rows">
             {pools.map((p) => {
               const note = poolNote(p, lang)
@@ -220,7 +217,7 @@ function ZoneDetail({ zone, onSelect }: { zone: FishingZone; onSelect: OnSelect 
 
       {containers.length > 0 && (
         <section>
-          <h3>{t.containersHeading}</h3>
+          <h3>{t.fishing.containersHeading}</h3>
           <ul className="share-list">
             {containers.map((c) => (
               <ShareRow
@@ -248,22 +245,22 @@ function FishDetail({ id, onSelect }: { id: string; onSelect: OnSelect }) {
   const note = fishNote(fish, lang)
   return (
     <>
-      <p className="kind">{t.fish}</p>
+      <p className="kind">{t.kinds.fish}</p>
       <Title name={fish.name} />
       {note && <p>{note}</p>}
       {opens && (
         <section>
-          <h3>{t.canContain}</h3>
+          <h3>{t.fishing.canContain}</h3>
           <Contents c={opens} onSelect={onSelect} />
         </section>
       )}
       <section>
-        <h3>{t.whereToCatch(zones.length)}</h3>
+        <h3>{t.fishing.whereToCatch(zones.length)}</h3>
         <ZoneList zones={zones} onSelect={onSelect} reports={(z) => fishReports(id, z.id)} />
       </section>
       {bloated.length > 0 && (
         <section>
-          <h3>{t.bloatedHeading}</h3>
+          <h3>{t.fishing.bloatedHeading}</h3>
           {bloated.map((c) => (
             <div key={c.id} className="container-card">
               <Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />
@@ -282,7 +279,7 @@ function ContainerDetail({ id, onSelect }: { id: string; onSelect: OnSelect }) {
   if (!c) return null
   const zones = zonesForContainer(c)
   const note = containerNote(c, lang)
-  const [before, after] = t.rareCatchWith
+  const [before, after] = t.fishing.rareCatchWith
   return (
     <>
       <p className="kind">{containerKind(c, lang)}</p>
@@ -296,11 +293,11 @@ function ContainerDetail({ id, onSelect }: { id: string; onSelect: OnSelect }) {
         </p>
       )}
       <section>
-        <h3>{t.canContainClassic}</h3>
+        <h3>{t.fishing.canContainClassic}</h3>
         <Contents c={c} onSelect={onSelect} />
       </section>
       <section>
-        <h3>{t.whereToFish(zones.length)}</h3>
+        <h3>{t.fishing.whereToFish(zones.length)}</h3>
         <ZoneList
           zones={zones}
           onSelect={onSelect}
@@ -320,18 +317,18 @@ function LootDetail({ name, onSelect }: { name: string; onSelect: OnSelect }) {
   }
   return (
     <>
-      <p className="kind">{t.loot}</p>
+      <p className="kind">{t.kinds.loot}</p>
       <Title name={name} />
       {containers.length > 0 && (
         <section>
-          <h3>{t.foundInside}</h3>
+          <h3>{t.fishing.foundInside}</h3>
           <ul className="rows">
             {containers.map((c) => (
               <li key={c.id}>
                 <Link to={{ type: 'container', id: c.id }} onSelect={onSelect} />
                 <div className="muted small">
                   {c.withFish
-                    ? t.rareCatchWithShort(fishName(c.withFish))
+                    ? t.fishing.rareCatchWithShort(fishName(c.withFish))
                     : zonesForContainer(c).map((z) => zoneName(z, lang)).join(', ')}
                 </div>
               </li>
@@ -341,7 +338,7 @@ function LootDetail({ name, onSelect }: { name: string; onSelect: OnSelect }) {
       )}
       {pools.length > 0 && (
         <section>
-          <h3>{t.fromPools}</h3>
+          <h3>{t.fishing.fromPools}</h3>
           <ul className="rows">
             {pools.map((p) => {
               const note = poolNote(p, lang)
@@ -376,18 +373,17 @@ const EXAMPLES: Exclude<Selection, { type: 'beast' }>[] = [
 export function FishingPanel({ selection, onSelect }: PanelProps) {
   const { t } = useLang()
   if (!selection) {
-    const kinds = { zone: t.kindZone, fish: t.kindFish, container: t.kindContainer, loot: t.kindLoot }
     return (
       <div className="empty">
-        <h2>{t.pickTitle}</h2>
-        <p className="muted">{t.pickText}</p>
+        <h2>{t.fishing.pickTitle}</h2>
+        <p className="muted">{t.fishing.pickText}</p>
         <section>
-          <h3>{t.tryThese}</h3>
+          <h3>{t.fishing.tryThese}</h3>
           <ul className="examples">
             {EXAMPLES.map((example) => (
               <li key={example.type}>
                 <Link to={example} onSelect={onSelect} />
-                <span className="kind">{kinds[example.type]}</span>
+                <span className="kind">{t.kinds[example.type]}</span>
               </li>
             ))}
           </ul>
