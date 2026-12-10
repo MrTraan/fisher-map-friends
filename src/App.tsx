@@ -1,17 +1,18 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArtMapView, type MapMode } from './components/ArtMapView'
-import { MapView } from './components/MapView'
-import type { MapProps } from './components/mapShared'
-import { CONTINENT_ART } from './data/mapArt'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { ProfessionView } from './components/ProfessionView'
 import { SearchBar } from './components/SearchBar'
+import { CONTINENT_ART } from './data/mapArt'
+import type { Lang } from './i18n/names'
 import { useLang } from './i18n/useLang'
-import { zoneName, type Lang } from './i18n/names'
 import { asset } from './lib/asset'
 import { load, save } from './lib/saved'
-import { zoneById } from './lib/selection'
 import { PROFESSIONS } from './professions'
-import type { ProfessionId } from './professions/types'
+import type { ProfessionId, TabId } from './professions/types'
 import { useAddress } from './professions/useAddress'
+
+const LogPage = lazy(() => import('./log/LogPage').then((m) => ({ default: m.LogPage })))
+
+const TABS: TabId[] = [...PROFESSIONS.map((p) => p.id), 'log']
 
 /** True once both continent images have loaded; false if either is missing. */
 function useArtAvailable() {
@@ -37,22 +38,17 @@ function useArtAvailable() {
 
 export default function App() {
   const { lang, setLang, t } = useLang()
-  const { profession, selection, setSelection, tabAddress } = useAddress()
+  const { tab, profession, selection, setSelection, tabAddress } = useAddress()
   // Each tab keeps its own skill.
   const [skillTexts, setSkillTexts] = useState<Partial<Record<ProfessionId, string>>>(() =>
     Object.fromEntries(PROFESSIONS.map((p) => [p.id, load(`skill-${p.id}`) ?? ''])),
   )
-  const skillText = skillTexts[profession.id] ?? ''
-  const changeSkill = (text: string) => {
-    setSkillTexts({ ...skillTexts, [profession.id]: text })
-    save(`skill-${profession.id}`, text)
+  const skillText = (profession && skillTexts[profession.id]) ?? ''
+  const changeSkill = (id: ProfessionId, text: string) => {
+    setSkillTexts({ ...skillTexts, [id]: text })
+    save(`skill-${id}`, text)
   }
   const artAvailable = useArtAvailable()
-  // A new selection starts at the top of the panel.
-  const panelRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    panelRef.current?.scrollTo(0, 0)
-  }, [selection, profession])
   // Escape closes the selection, unless it is meant for a text field.
   useEffect(() => {
     if (!selection) return
@@ -62,31 +58,7 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selection, setSelection])
-  const [mapMode, setMapMode] = useState<MapMode>(() => {
-    const saved = load('mapMode')
-    return saved === 'dots' || saved === 'shapes' ? saved : 'glow'
-  })
-  const chooseMapMode = (mode: MapMode) => {
-    setMapMode(mode)
-    save('mapMode', mode)
-  }
-
-  const highlighted = useMemo(() => profession.zonesForSelection(selection), [profession, selection])
   const skill = skillText.trim() === '' || Number.isNaN(Number(skillText)) ? null : Number(skillText)
-
-  const own = t[profession.id]
-  const { Legend, Panel, ZoneMap, Footnote } = profession
-  const mapZone = zoneById.get((selection?.type === 'zone' ? selection.id : selection?.type === 'beast' && selection.zone) || '')
-  const offMap = profession.zones.filter((z) => z.continent === 'other')
-
-  const mapProps: MapProps = {
-    zones: profession.zones,
-    look: (z) => profession.zoneLook(z, skill, lang, t),
-    highlighted,
-    dimOthers: selection !== null && selection.type !== 'zone',
-    selectedZone: selection?.type === 'zone' ? selection.id : null,
-    onSelect: (id) => setSelection({ type: 'zone', id }),
-  }
 
   return (
     <div className="app">
@@ -95,28 +67,32 @@ export default function App() {
           <img src={asset('favicon.svg')} alt="" width={32} height={32} />
           <div>
             <h1>Fisher Map Friends</h1>
-            <p>{own.tagline}</p>
+            <p>{t[tab].tagline}</p>
           </div>
         </div>
         <nav className="tabs" aria-label={t.professions}>
-          {PROFESSIONS.map((p) => (
-            <a key={p.id} href={tabAddress(p.id)} aria-current={p.id === profession.id ? 'page' : undefined}>
-              {t[p.id].tab}
+          {TABS.map((id) => (
+            <a key={id} href={tabAddress(id)} aria-current={id === tab ? 'page' : undefined}>
+              {t[id].tab}
             </a>
           ))}
         </nav>
-        <SearchBar key={profession.id} profession={profession} onSelect={setSelection} />
-        <label className="skill">
-          {own.mySkill}
-          <input
-            type="number"
-            min={1}
-            max={profession.maxSkill}
-            placeholder={own.skillPlaceholder}
-            value={skillText}
-            onChange={(e) => changeSkill(e.target.value)}
-          />
-        </label>
+        {profession && (
+          <>
+            <SearchBar key={profession.id} profession={profession} onSelect={setSelection} />
+            <label className="skill">
+              {t[profession.id].mySkill}
+              <input
+                type="number"
+                min={1}
+                max={profession.maxSkill}
+                placeholder={t[profession.id].skillPlaceholder}
+                value={skillText}
+                onChange={(e) => changeSkill(profession.id, e.target.value)}
+              />
+            </label>
+          </>
+        )}
         <div className="mode-toggle lang-toggle" role="group" aria-label={t.language}>
           {(['en', 'fr'] as Lang[]).map((l) => (
             <button
@@ -135,66 +111,19 @@ export default function App() {
       </header>
 
       <main>
-        <div className="map-wrap">
-          {ZoneMap && mapZone ? (
-            <Suspense fallback={<div className="zone-map loading" />}>
-              <ZoneMap
-                zone={mapZone}
-                beastId={selection?.type === 'beast' ? selection.id : undefined}
-                skill={skill}
-                onSelect={setSelection}
-              />
-            </Suspense>
-          ) : (
-            <>
-              <div className="map-toolbar">
-                {artAvailable && (
-                  <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
-                    <span>{t.zonesAs}</span>
-                    {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
-                      <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
-                        {t.modes[m]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <Legend skill={skill} />
-              </div>
-              {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
-              {skill !== null && <p className="muted small">{own.lockedHint}</p>}
-              {offMap.length > 0 && (
-                <div className="off-map">
-                  <span>{t.notOnMap}</span>
-                  {offMap.map((z) => (
-                    <button
-                      key={z.id}
-                      type="button"
-                      className={[
-                        'off-map-zone',
-                        highlighted.has(z.id) ? 'hit' : mapProps.dimOthers ? 'dim' : '',
-                        mapProps.look(z).locked ? 'locked' : '',
-                      ].join(' ')}
-                      onClick={() => mapProps.onSelect(z.id)}
-                    >
-                      {zoneName(z, lang)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-          <p className="muted small"><Footnote /></p>
-        </div>
-        <aside className="panel" ref={panelRef}>
-          {selection && (
-            <button type="button" className="panel-close" aria-label={t.close} title={t.close} onClick={() => setSelection(null)}>
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </button>
-          )}
-          <Panel selection={selection} skill={skill} onSelect={setSelection} />
-        </aside>
+        {profession ? (
+          <ProfessionView
+            profession={profession}
+            selection={selection}
+            skill={skill}
+            artAvailable={artAvailable}
+            onSelect={setSelection}
+          />
+        ) : (
+          <Suspense fallback={null}>
+            <LogPage selection={selection} onSelect={setSelection} />
+          </Suspense>
+        )}
       </main>
     </div>
   )

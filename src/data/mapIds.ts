@@ -10,3 +10,8 @@ export const MAP_IDS: Record<number, string> = {
   1450: 'moonglade', 1451: 'silithus', 1452: 'winterspring', 2482: 'mount-hyjal', 2521: 'zephras',
   2548: 'riverglades', 2652: 'shendralas',
 }
+
+/** The same for the cities. */
+export const CITY_MAP_IDS: Record<number, string> = {
+  1453: 'stormwind', 1454: 'orgrimmar', 1455: 'ironforge', 1456: 'thunder-bluff', 1457: 'darnassus', 1458: 'undercity',
+}

@@ -10,7 +10,7 @@
 import { mkdirSync, statSync } from 'node:fs'
 import sharp from 'sharp'
 import { enUS, frFR, openGameData } from './game-data.ts'
-import { MAP_IDS } from './map-ids.ts'
+import { MAP_IDS } from '../src/data/mapIds.ts'
 
 // File ids of the tables.
 const UI_MAP_X_MAP_ART = 1957217

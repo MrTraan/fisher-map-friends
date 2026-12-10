@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { ZONES } from '../src/data/zones.ts'
 import { skinLoot } from './cmangos.ts'
-import { MAP_IDS } from './map-ids.ts'
+import { MAP_IDS } from '../src/data/mapIds.ts'
 
 const FOREVERDB = 'https://foreverdb.net/'
 const PFQUEST = 'https://raw.githubusercontent.com/shagu/pfQuest/104f35678ca39ab1fb78b655f815cc7016f5e0c8/db/'

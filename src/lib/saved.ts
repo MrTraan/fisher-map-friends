@@ -9,6 +9,14 @@ export function load(key: string): string | null {
   }
 }
 
+export function forget(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // See above.
+  }
+}
+
 export function save(key: string, value: string) {
   try {
     localStorage.setItem(key, value)

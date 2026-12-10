@@ -6,6 +6,8 @@ import type { SearchEntry } from '../lib/search'
 import type { Selection } from '../lib/selection'
 
 export type ProfessionId = 'fishing' | 'skinning'
+/** The app's tabs: the professions, and the player's own log. */
+export type TabId = ProfessionId | 'log'
 
 /** How the map draws a zone. */
 export interface ZoneLook {
@@ -35,7 +37,7 @@ export interface ZoneMapProps {
   onSelect: (s: Selection | null) => void
 }
 
-/** One tab of the app. The map, search box, skill box and side panel are shared; this fills them in. */
+/** The tab of one profession. The map, search box, skill box and side panel are shared; this fills them in. */
 export interface Profession {
   id: ProfessionId
   /** The zones on its map. */

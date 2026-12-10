@@ -272,12 +272,12 @@ main {
 
 /* Skinning: the map of one zone */
 .zone-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.zone-map-bar > button {
+.zone-map-bar > button, .button {
   padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
   font: inherit; font-size: 0.9rem; cursor: pointer;
 }
-.zone-map-bar > button:hover { background: var(--surface-2); }
-.zone-map-bar > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.zone-map-bar > button:hover, .button:hover { background: var(--surface-2); }
+.zone-map-bar > button:focus-visible, .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .zone-map-bar h2 { font-size: 1.1rem; }
 .zone-map-bar h2 .link { font-size: inherit; font-weight: inherit; }
 .zone-map { min-width: 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
@@ -322,6 +322,42 @@ main {
 .place-key { display: grid; gap: 4px; }
 .dot.filled { background: var(--text); }
 .dot.hollow { background: transparent; border: 2px solid var(--text); box-sizing: border-box; }
+
+/* The player's own log. Catches are blue circles and skinned beasts cream diamonds, told
+   apart by shape too; the dark outline keeps both visible on every map. */
+.log-spot { --c: #4db8f5; }
+.log-spot.skin { --c: #ffe3b0; }
+.log-spot > * { fill: var(--c); fill-opacity: 0.6; stroke: rgb(0 0 0 / 0.85); stroke-width: 1.5; }
+.log-spot:hover > * { fill-opacity: 0.9; stroke: #fff; }
+.log-zone { cursor: pointer; }
+.log-zone path { fill: #fff; fill-opacity: 0.08; stroke: #fff; stroke-opacity: 0.65; stroke-width: 1; }
+.log-zone:hover path { fill-opacity: 0.2; stroke-opacity: 1; }
+.log-zone:focus-visible { outline: none; }
+.log-zone:focus-visible path { stroke: var(--accent); stroke-width: 2.5; }
+.log-overlay { pointer-events: none; }
+.log-label {
+  fill: #fff; font-size: 11px; font-weight: 700;
+  paint-order: stroke; stroke: rgb(0 0 0 / 0.85); stroke-width: 3px; stroke-linejoin: round;
+}
+.log-key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid rgb(0 0 0 / 0.7); }
+.log-key.catch { background: #4db8f5; border-radius: 50%; }
+.log-key.skin { background: #ffe3b0; transform: rotate(45deg) scale(0.85); }
+.log-replay { display: flex; align-items: center; gap: 12px; }
+.log-replay input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.log-replay span { min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.log-replay .button { min-width: 7em; }
+.log-file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.log-start {
+  grid-column: 1 / -1; justify-self: center; max-width: 620px; margin-top: 24px; padding: 24px; display: grid; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.log-start ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.log-path { overflow-wrap: anywhere; color: var(--text); }
+.log-start a { color: var(--link); }
+.log-problem { color: var(--accent); }
+.tally .picked { font-weight: 700; }
+.tally .picked .link { color: var(--accent); }
+.item-icon.none { display: inline-block; background: var(--surface-2); }
 
 /* Skinning: the way from 1 to 300 */
 .path { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }

@@ -3,10 +3,12 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { PROFESSIONS } from '.'
-import type { Selection } from '../lib/selection'
-import type { Profession, ProfessionId } from './types'
+import { zoneById, type Selection } from '../lib/selection'
+import type { Profession, ProfessionId, TabId } from './types'
 
-export function addressOf(tab: ProfessionId, sel: Selection | null): string {
+const professionById = new Map<TabId, Profession>(PROFESSIONS.map((p) => [p.id, p]))
+
+export function addressOf(tab: TabId, sel: Selection | null): string {
   const parts: string[] = [tab]
   if (sel) parts.push(sel.type, String(sel.type === 'loot' ? sel.name : sel.id))
   if (sel?.type === 'beast' && sel.zone) parts.push(sel.zone)
@@ -30,7 +32,7 @@ function selectionFrom(type: string | undefined, id: string | undefined, zone: s
 }
 
 /** What an address points at. Whatever it names that the app doesn't know is ignored. */
-function parse(hash: string): { profession: Profession; selection: Selection | null } {
+function parse(hash: string): { tab: TabId; selection: Selection | null } {
   let parts: string[] = []
   try {
     parts = hash.slice(1).split('/').map(decodeURIComponent)
@@ -38,26 +40,27 @@ function parse(hash: string): { profession: Profession; selection: Selection | n
     // Not an address of the app's making.
   }
   const [tab, type, id, zone] = parts
-  const profession = PROFESSIONS.find((p) => p.id === tab)
-  if (!profession) return { profession: PROFESSIONS[0], selection: null }
   const selection = selectionFrom(type, id, zone)
-  return { profession, selection: selection && profession.knows(selection) ? selection : null }
+  if (tab === 'log') return { tab, selection: selection?.type === 'zone' && zoneById.has(selection.id) ? selection : null }
+  const profession = professionById.get(tab as ProfessionId)
+  if (!profession) return { tab: PROFESSIONS[0].id, selection: null }
+  return { tab: profession.id, selection: selection && profession.knows(selection) ? selection : null }
 }
 
 interface Visit {
-  profession: Profession
+  tab: TabId
   /** Each tab keeps its own selection. */
-  selections: Partial<Record<ProfessionId, Selection | null>>
+  selections: Partial<Record<TabId, Selection | null>>
 }
 
 function visit(selections: Visit['selections']): Visit {
-  const { profession, selection } = parse(window.location.hash)
-  return { profession, selections: { ...selections, [profession.id]: selection } }
+  const { tab, selection } = parse(window.location.hash)
+  return { tab, selections: { ...selections, [tab]: selection } }
 }
 
 /** The open tab, what is picked in it, and the address of each tab as it was left. */
 export function useAddress() {
-  const [{ profession, selections }, setVisit] = useState(() => visit({}))
+  const [{ tab, selections }, setVisit] = useState(() => visit({}))
   useEffect(() => {
     const onHash = () => setVisit((last) => visit(last.selections))
     window.addEventListener('hashchange', onHash)
@@ -65,10 +68,12 @@ export function useAddress() {
   }, [])
   const setSelection = useCallback(
     (sel: Selection | null) => {
-      window.location.hash = addressOf(profession.id, sel)
+      window.location.hash = addressOf(tab, sel)
     },
-    [profession.id],
+    [tab],
   )
-  const tabAddress = (tab: ProfessionId) => addressOf(tab, selections[tab] ?? null)
-  return { profession, selection: selections[profession.id] ?? null, setSelection, tabAddress }
+  const tabAddress = (id: TabId) => addressOf(id, selections[id] ?? null)
+  /** Unset in the log's tab. */
+  const profession = professionById.get(tab)
+  return { tab, profession, selection: selections[tab] ?? null, setSelection, tabAddress }
 }
