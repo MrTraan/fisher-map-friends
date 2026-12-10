@@ -83,6 +83,16 @@ const en = {
     places: (n: number) => `${n} known places`,
     classicData: 'Classic data',
     pointsHeading: 'Gives points',
+
+    // Map of one zone
+    worldMap: 'World map',
+    showAll: 'Show all beasts of the zone',
+    seenPlace: 'Seen in Forever',
+    classicPlace: 'Classic data only',
+    fadedPlaces: 'Faded: no points for you',
+    fadedOthers: 'Faded: other beasts',
+    placesNote: 'Places are approximate: beasts roam, and there may be more.',
+
     whereHeading: (n: number) => `Where to find it (${n} ${n === 1 ? 'zone' : 'zones'})`,
     colours: { red: 'Too hard', orange: 'Orange', yellow: 'Yellow', green: 'Green', grey: 'Grey' },
     /** After a number of beasts. */
@@ -212,6 +222,15 @@ const fr: Strings = {
     places: (n: number) => `${n} emplacements connus`,
     classicData: 'données de Classic',
     pointsHeading: 'Donne des points',
+
+    worldMap: 'Carte du monde',
+    showAll: 'Montrer toutes les bêtes de la zone',
+    seenPlace: 'Vu dans Forever',
+    classicPlace: 'Données de Classic seulement',
+    fadedPlaces: 'Pâle : aucun point pour vous',
+    fadedOthers: 'Pâle : autres bêtes',
+    placesNote: 'Les emplacements sont approximatifs : les bêtes se déplacent, et il peut y en avoir d’autres.',
+
     whereHeading: (n: number) => `Où la trouver (${n} ${n === 1 ? 'zone' : 'zones'})`,
     colours: { red: 'Trop difficile', orange: 'Orange', yellow: 'Jaune', green: 'Vert', grey: 'Gris' },
     coloursMany: { red: 'trop difficiles', orange: 'orange', yellow: 'jaunes', green: 'vertes', grey: 'grises' },

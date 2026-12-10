@@ -269,6 +269,43 @@ main {
 .bands li { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .bands ~ p { margin-top: 8px; }
 
+/* Skinning: the map of one zone */
+.zone-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.zone-map-bar > button {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.zone-map-bar > button:hover { background: var(--surface-2); }
+.zone-map-bar > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.zone-map-bar h2 { font-size: 1.1rem; }
+.zone-map-bar h2 .link { font-size: inherit; font-weight: inherit; }
+.zone-map { min-width: 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.zone-map svg { display: block; width: 100%; min-width: 640px; height: auto; aspect-ratio: 1002 / 668; }
+.zone-map.loading { aspect-ratio: 1002 / 668; }
+.place { cursor: pointer; --c: var(--accent); }
+.place.orange { --c: var(--orange); }
+.place.yellow { --c: var(--yellow); }
+.place.green { --c: var(--green); }
+.place.red { --c: var(--red); }
+.place.grey { --c: var(--grey); }
+.place .halo { fill: var(--c); fill-opacity: 0.12; }
+.place .core { fill: var(--c); stroke: rgb(0 0 0 / 0.85); stroke-width: 1.5; }
+.place.classic .core { fill: rgb(0 0 0 / 0.6); stroke: var(--c); stroke-width: 2; }
+.place.faded { opacity: 0.55; --c: #c9ccd1; }
+.place.faded .halo { fill-opacity: 0; }
+.place.faded.classic .core { stroke-width: 1.2; }
+.place:hover { opacity: 1; }
+.place:hover .halo { fill-opacity: 0.5; }
+.place:hover .core { stroke: #fff; }
+.place-label {
+  fill: #fff; font-size: 15px; font-weight: 600; pointer-events: none;
+  paint-order: stroke; stroke: rgb(0 0 0 / 0.88); stroke-width: 4px; stroke-linejoin: round;
+}
+.place-detail { font-weight: 400; font-size: 13px; }
+.place-key { display: grid; gap: 4px; }
+.dot.filled { background: var(--text); }
+.dot.hollow { background: transparent; border: 2px solid var(--text); box-sizing: border-box; }
+
 /* Skinning: the way from 1 to 300 */
 .path { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .step { display: grid; gap: 4px; padding: 8px 10px; border-left: 3px solid var(--border); }
@@ -295,6 +332,6 @@ main {
 
 @media (max-width: 900px) {
   main { grid-template-columns: 1fr; }
-  .panel { position: static; max-height: none; }
+  .panel { position: relative; top: 0; max-height: none; }
 }
 

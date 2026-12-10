@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArtMapView, type MapMode } from './components/ArtMapView'
 import { MapView } from './components/MapView'
 import type { MapProps } from './components/mapShared'
@@ -7,7 +7,7 @@ import { SearchBar } from './components/SearchBar'
 import { useLang } from './i18n/useLang'
 import { zoneName, type Lang } from './i18n/names'
 import { asset } from './lib/asset'
-import type { Selection } from './lib/selection'
+import { zoneById, type Selection } from './lib/selection'
 import { PROFESSIONS } from './professions'
 import type { ProfessionId } from './professions/types'
 import { useProfession } from './professions/useProfession'
@@ -82,7 +82,8 @@ export default function App() {
   const skill = skillText.trim() === '' || Number.isNaN(Number(skillText)) ? null : Number(skillText)
 
   const own = t[profession.id]
-  const { Legend, Panel, Footnote } = profession
+  const { Legend, Panel, ZoneMap, Footnote } = profession
+  const mapZone = zoneById.get((selection?.type === 'zone' ? selection.id : selection?.type === 'beast' && selection.zone) || '')
   const offMap = profession.zones.filter((z) => z.continent === 'other')
 
   const mapProps: MapProps = {
@@ -142,39 +143,52 @@ export default function App() {
 
       <main>
         <div className="map-wrap">
-          <div className="map-toolbar">
-            {artAvailable && (
-              <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
-                <span>{t.zonesAs}</span>
-                {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
-                  <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
-                    {t.modes[m]}
-                  </button>
-                ))}
+          {ZoneMap && mapZone ? (
+            <Suspense fallback={<div className="zone-map loading" />}>
+              <ZoneMap
+                zone={mapZone}
+                beastId={selection?.type === 'beast' ? selection.id : undefined}
+                skill={skill}
+                onSelect={setSelection}
+              />
+            </Suspense>
+          ) : (
+            <>
+              <div className="map-toolbar">
+                {artAvailable && (
+                  <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
+                    <span>{t.zonesAs}</span>
+                    {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
+                      <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
+                        {t.modes[m]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <Legend skill={skill} />
               </div>
-            )}
-            <Legend skill={skill} />
-          </div>
-          {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
-          {skill !== null && <p className="muted small">{own.lockedHint}</p>}
-          {offMap.length > 0 && (
-            <div className="off-map">
-              <span>{t.notOnMap}</span>
-              {offMap.map((z) => (
-                <button
-                  key={z.id}
-                  type="button"
-                  className={[
-                    'off-map-zone',
-                    highlighted.has(z.id) ? 'hit' : mapProps.dimOthers ? 'dim' : '',
-                    mapProps.look(z).locked ? 'locked' : '',
-                  ].join(' ')}
-                  onClick={() => mapProps.onSelect(z.id)}
-                >
-                  {zoneName(z, lang)}
-                </button>
-              ))}
-            </div>
+              {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
+              {skill !== null && <p className="muted small">{own.lockedHint}</p>}
+              {offMap.length > 0 && (
+                <div className="off-map">
+                  <span>{t.notOnMap}</span>
+                  {offMap.map((z) => (
+                    <button
+                      key={z.id}
+                      type="button"
+                      className={[
+                        'off-map-zone',
+                        highlighted.has(z.id) ? 'hit' : mapProps.dimOthers ? 'dim' : '',
+                        mapProps.look(z).locked ? 'locked' : '',
+                      ].join(' ')}
+                      onClick={() => mapProps.onSelect(z.id)}
+                    >
+                      {zoneName(z, lang)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
           <p className="muted small"><Footnote /></p>
         </div>

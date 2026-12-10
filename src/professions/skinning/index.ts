@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { zoneName } from '../../i18n/names'
 import type { Profession, ZoneLook } from '../types'
 import { beastsIn, bestZones, levelRange, search, SKINNING_ZONES, typicalSkill, zonesForSelection } from './catalog'
@@ -5,6 +6,9 @@ import { MAX_SKILL, levelingSkill, steps } from './rules'
 import { SkinningFootnote, SkinningLegend } from './SkinningExtras'
 import { SkinningPanel } from './SkinningPanel'
 import { SKILL_TIERS, WORTH_TIERS } from './tiers'
+
+// Loaded when first needed: the beasts' places are a lot of data.
+const ZoneMap = lazy(() => import('./ZoneMap').then((m) => ({ default: m.ZoneMap })))
 
 export const skinning: Profession = {
   id: 'skinning',
@@ -37,5 +41,6 @@ export const skinning: Profession = {
   search,
   Legend: SkinningLegend,
   Panel: SkinningPanel,
+  ZoneMap,
   Footnote: SkinningFootnote,
 }

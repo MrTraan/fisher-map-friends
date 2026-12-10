@@ -8,24 +8,12 @@ import { useLang } from '../../i18n/useLang'
 import { zoneById } from '../../lib/selection'
 import type { PanelProps } from '../types'
 import { beastById, beastsIn, bestZones, coloursIn, levelRange, PATH, places, seenInForever, zonesOf, type PathStep } from './catalog'
-import { colourAt, levelingSkill, MAX_SKILL, orangePerPoint, steps, type Colour } from './rules'
+import { Difficulty } from './Difficulty'
+import { colourAt, levelingSkill, MAX_SKILL, orangePerPoint, steps, USEFUL, type Colour } from './rules'
 
 type OnSelect = PanelProps['onSelect']
 
 const BEST = 6 // zones listed for the player's skill
-/** The colours that give points, in the order a beast goes through them. */
-const USEFUL: Colour[] = ['orange', 'yellow', 'green']
-
-/** A difficulty colour: a dot and its name, or other text in its place. */
-function Difficulty({ colour, children }: { colour: Colour; children?: ReactNode }) {
-  const { t } = useLang()
-  return (
-    <span className="difficulty">
-      <i className={`dot ${colour}`} aria-hidden="true" />
-      {children ?? t.skinning.colours[colour]}
-    </span>
-  )
-}
 
 /** The skills at which a beast gives points, on a bar from 1 to 300, with a mark at the player's. */
 function SkillStrip({ beast, skill }: { beast: Beast; skill: number | null }) {
@@ -84,7 +72,7 @@ function BeastRow({ beast, zoneId, skill, onSelect }: { beast: Beast; zoneId: st
     <li className={`share-row ${colour === 'red' || colour === 'grey' ? 'useless' : ''}`}>
       <div className="share-head">
         <span className="share-name">
-          <button type="button" className="link" onClick={() => onSelect({ type: 'beast', id: beast.id })}>
+          <button type="button" className="link" onClick={() => onSelect({ type: 'beast', id: beast.id, zone: zoneId })}>
             {beastName(beast, lang)}
           </button>
           {beast.elite && <span className="tag">{t.skinning.elite}</span>}
@@ -189,7 +177,7 @@ function BeastDetail({ beast, skill, onSelect }: { beast: Beast; skill: number |
           {zones.map((z) => (
             <BarRow
               key={z.id}
-              name={<ZoneLink zone={z} onSelect={onSelect} />}
+              name={<ZoneLink zone={z} onSelect={() => onSelect({ type: 'beast', id: beast.id, zone: z.id })} />}
               value={places(beast, z.id)}
               bar={places(beast, z.id) / places(beast, zones[0].id)}
               detail={

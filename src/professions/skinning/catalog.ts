@@ -133,9 +133,16 @@ export function zonesForSelection(sel: Selection | null): Set<string> {
 
 const entries = (lang: Lang): SearchEntry[] => [
   ...SKINNING_ZONES.map((z) => zoneEntry(z, lang)),
-  ...BEASTS.map(
-    (b): SearchEntry => ({ label: beastName(b, lang), english: b.name, kind: 'beast', selection: { type: 'beast', id: b.id } }),
-  ),
+  ...BEASTS.map((b): SearchEntry => {
+    // A beast of a single zone opens that zone's map.
+    const [zone, another] = Object.keys(b.zones)
+    return {
+      label: beastName(b, lang),
+      english: b.name,
+      kind: 'beast',
+      selection: { type: 'beast', id: b.id, zone: another === undefined ? zone : undefined },
+    }
+  }),
 ]
 const ENTRIES: Record<Lang, SearchEntry[]> = { en: entries('en'), fr: entries('fr') }
 

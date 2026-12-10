@@ -7,6 +7,7 @@ export type Selection =
   | { type: 'fish'; id: string }
   | { type: 'container'; id: string }
   | { type: 'loot'; name: string }
-  | { type: 'beast'; id: number }
+  /** With a zone, the beast as found there. */
+  | { type: 'beast'; id: number; zone?: string }
 
 export const zoneById = new Map<string, Zone>(ZONES.map((z) => [z.id, z]))

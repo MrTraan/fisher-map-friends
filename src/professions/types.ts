@@ -26,6 +26,15 @@ export interface PanelProps {
   onSelect: (s: Selection) => void
 }
 
+export interface ZoneMapProps {
+  zone: Zone
+  /** The beast to single out, if one is picked. */
+  beastId?: number
+  skill: number | null
+  /** Nothing picked goes back to the world map. */
+  onSelect: (s: Selection | null) => void
+}
+
 /** One tab of the app. The map, search box, skill box and side panel are shared; this fills them in. */
 export interface Profession {
   id: ProfessionId
@@ -38,5 +47,7 @@ export interface Profession {
   search: (query: string, lang: Lang) => SearchEntry[]
   Legend: ComponentType<{ skill: number | null }>
   Panel: ComponentType<PanelProps>
+  /** Takes the world map's place when a zone is picked. */
+  ZoneMap?: ComponentType<ZoneMapProps>
   Footnote: ComponentType
 }

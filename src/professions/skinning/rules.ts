@@ -9,6 +9,9 @@ export const MAX_SKILL = 300
 /** A beast's colour at some skill: red cannot be skinned, grey gives no points any more. */
 export type Colour = 'red' | 'orange' | 'yellow' | 'green' | 'grey'
 
+/** The colours that give points, in the order a beast goes through them. */
+export const USEFUL: Colour[] = ['orange', 'yellow', 'green']
+
 /** How likely a beast is to give a point, next to an orange one. */
 const CHANCE: Record<Colour, number> = { red: 0, orange: 1, yellow: 0.75, green: 0.25, grey: 0 }
 

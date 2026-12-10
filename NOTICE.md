@@ -9,8 +9,8 @@ It contains data from others, which keeps the terms below.
 
 **Data from [ForeverDB.net](https://foreverdb.net)**
 
-`src/data/skinning.ts` is made from `Data/Gather.lua` and `Data/Rares.lua` of the ForeverDB addon,
-by `scripts/build-skinning.ts`. Copyright (C) 2026 ForeverDB.net. It is under GPL-3.0 with an
+`src/data/skinning.ts` and `src/data/skinningPlaces.ts` are made from `Data/Gather.lua` and
+`Data/Rares.lua` of the ForeverDB addon, by `scripts/build-skinning.ts`. Copyright (C) 2026 ForeverDB.net. It is under GPL-3.0 with an
 additional term permitted by section 7(b): anyone who reuses it must keep the line starting
 "-- Data: ForeverDB.net" (here "// Data: ForeverDB.net") and show the attribution "Data from
 ForeverDB.net (https://foreverdb.net)" with the link, where the work lists its credits.
