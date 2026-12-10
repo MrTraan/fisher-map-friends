@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ArtMapView, type MapMode } from './components/ArtMapView'
 import { MapView } from './components/MapView'
 import type { MapProps } from './components/mapShared'
@@ -7,10 +7,11 @@ import { SearchBar } from './components/SearchBar'
 import { useLang } from './i18n/useLang'
 import { zoneName, type Lang } from './i18n/names'
 import { asset } from './lib/asset'
-import { zoneById, type Selection } from './lib/selection'
+import { load, save } from './lib/saved'
+import { zoneById } from './lib/selection'
 import { PROFESSIONS } from './professions'
 import type { ProfessionId } from './professions/types'
-import { useProfession } from './professions/useProfession'
+import { useAddress } from './professions/useAddress'
 
 /** True once both continent images have loaded; false if either is missing. */
 function useArtAvailable() {
@@ -36,16 +37,16 @@ function useArtAvailable() {
 
 export default function App() {
   const { lang, setLang, t } = useLang()
-  const profession = useProfession()
-  // Each tab keeps its own selection and skill.
-  const [selections, setSelections] = useState<Partial<Record<ProfessionId, Selection | null>>>({})
-  const selection = selections[profession.id] ?? null
-  const setSelection = useCallback(
-    (sel: Selection | null) => setSelections((all) => ({ ...all, [profession.id]: sel })),
-    [profession.id],
+  const { profession, selection, setSelection, tabAddress } = useAddress()
+  // Each tab keeps its own skill.
+  const [skillTexts, setSkillTexts] = useState<Partial<Record<ProfessionId, string>>>(() =>
+    Object.fromEntries(PROFESSIONS.map((p) => [p.id, load(`skill-${p.id}`) ?? ''])),
   )
-  const [skillTexts, setSkillTexts] = useState<Partial<Record<ProfessionId, string>>>({})
   const skillText = skillTexts[profession.id] ?? ''
+  const changeSkill = (text: string) => {
+    setSkillTexts({ ...skillTexts, [profession.id]: text })
+    save(`skill-${profession.id}`, text)
+  }
   const artAvailable = useArtAvailable()
   // A new selection starts at the top of the panel.
   const panelRef = useRef<HTMLElement>(null)
@@ -62,20 +63,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [selection, setSelection])
   const [mapMode, setMapMode] = useState<MapMode>(() => {
-    try {
-      const saved = localStorage.getItem('mapMode')
-      return saved === 'dots' || saved === 'shapes' ? saved : 'glow'
-    } catch {
-      return 'glow'
-    }
+    const saved = load('mapMode')
+    return saved === 'dots' || saved === 'shapes' ? saved : 'glow'
   })
   const chooseMapMode = (mode: MapMode) => {
     setMapMode(mode)
-    try {
-      localStorage.setItem('mapMode', mode)
-    } catch {
-      // Storage can be unavailable (private window); the choice then lasts for this visit only.
-    }
+    save('mapMode', mode)
   }
 
   const highlighted = useMemo(() => profession.zonesForSelection(selection), [profession, selection])
@@ -107,7 +100,7 @@ export default function App() {
         </div>
         <nav className="tabs" aria-label={t.professions}>
           {PROFESSIONS.map((p) => (
-            <a key={p.id} href={`#${p.id}`} aria-current={p.id === profession.id ? 'page' : undefined}>
+            <a key={p.id} href={tabAddress(p.id)} aria-current={p.id === profession.id ? 'page' : undefined}>
               {t[p.id].tab}
             </a>
           ))}
@@ -121,7 +114,7 @@ export default function App() {
             max={profession.maxSkill}
             placeholder={own.skillPlaceholder}
             value={skillText}
-            onChange={(e) => setSkillTexts({ ...skillTexts, [profession.id]: e.target.value })}
+            onChange={(e) => changeSkill(e.target.value)}
           />
         </label>
         <div className="mode-toggle lang-toggle" role="group" aria-label={t.language}>

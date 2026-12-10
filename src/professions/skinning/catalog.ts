@@ -120,6 +120,14 @@ export const PATH: PathStep[] = [
   pathStep(250, 300),
 ]
 
+/** Whether the skinning tab has what is picked. */
+export function knows(sel: Selection): boolean {
+  if (sel.type === 'zone') return SKINNING_ZONES.some((z) => z.id === sel.id)
+  if (sel.type !== 'beast') return false
+  const beast = beastById.get(sel.id)
+  return beast !== undefined && (sel.zone === undefined || Object.hasOwn(beast.zones, sel.zone))
+}
+
 export function zonesForSelection(sel: Selection | null): Set<string> {
   switch (sel?.type) {
     case 'zone':

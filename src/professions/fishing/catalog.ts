@@ -60,6 +60,24 @@ export function sourcesForLoot(name: string) {
   }
 }
 
+/** Whether the fishing tab has what is picked. */
+export function knows(sel: Selection): boolean {
+  switch (sel.type) {
+    case 'zone':
+      return fishingZoneById.has(sel.id)
+    case 'fish':
+      return fishById.has(sel.id)
+    case 'container':
+      return containerById.has(sel.id)
+    case 'loot': {
+      const { containers, pools } = sourcesForLoot(sel.name)
+      return containers.length + pools.length > 0
+    }
+    default:
+      return false
+  }
+}
+
 export function zonesForSelection(sel: Selection | null): Set<string> {
   if (!sel) return new Set()
   switch (sel.type) {

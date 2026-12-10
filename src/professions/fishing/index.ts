@@ -1,7 +1,7 @@
 import type { Zone } from '../../data/types'
 import { zoneName } from '../../i18n/names'
 import type { Profession } from '../types'
-import { FISHING_ZONES, search, zonesForSelection } from './catalog'
+import { FISHING_ZONES, knows, search, zonesForSelection } from './catalog'
 import { FishingFootnote, FishingLegend } from './FishingExtras'
 import { FishingPanel } from './FishingPanel'
 import { TIERS } from './tiers'
@@ -21,6 +21,7 @@ export const fishing: Profession = {
       description: t.zoneLabel(zoneName(zone, lang), minSkill),
     }
   },
+  knows,
   zonesForSelection,
   search,
   Legend: FishingLegend,

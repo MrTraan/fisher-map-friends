@@ -42,6 +42,8 @@ export interface Profession {
   zones: Zone[]
   maxSkill: number
   zoneLook: (zone: Zone, skill: number | null, lang: Lang, t: Strings) => ZoneLook
+  /** Whether a selection, such as one from a link, is something this tab can show. */
+  knows: (selection: Selection) => boolean
   /** The zones to light up for what is picked. */
   zonesForSelection: (selection: Selection | null) => Set<string>
   search: (query: string, lang: Lang) => SearchEntry[]

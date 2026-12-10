@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { zoneName } from '../../i18n/names'
 import type { Profession, ZoneLook } from '../types'
-import { beastsIn, bestZones, levelRange, search, SKINNING_ZONES, typicalSkill, zonesForSelection } from './catalog'
+import { beastsIn, bestZones, knows, levelRange, search, SKINNING_ZONES, typicalSkill, zonesForSelection } from './catalog'
 import { MAX_SKILL, levelingSkill, steps } from './rules'
 import { SkinningFootnote, SkinningLegend } from './SkinningExtras'
 import { SkinningPanel } from './SkinningPanel'
@@ -37,6 +37,7 @@ export const skinning: Profession = {
     const i = WORTH_TIERS.findLastIndex((w) => worth >= w.from)
     return look(WORTH_TIERS[i].tier, false, t.skinning.worth[WORTH_TIERS[i].id])
   },
+  knows,
   zonesForSelection,
   search,
   Legend: SkinningLegend,
