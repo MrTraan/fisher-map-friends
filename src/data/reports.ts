@@ -5,7 +5,7 @@
 // here in that zone], so catches / total is the item's share of what is fished there. Left out:
 // Classic Era reports, zones with fewer than 3 catches, items making up under 0.05% of a zone's
 // catches (stray reports), and zones the app does not show (Alterac Valley, Arathi Basin, City of
-// Dalaran, Krol'dok Stronghold, Shen'dralas, The Shaper's Terrace).
+// Dalaran, Krol'dok Stronghold, The Shaper's Terrace).
 //
 // Wowhead's check for automated visits stopped the refresh before sturdy-locked-chest,
 // ironbound-locked-chest, bloated-smallfish, bloated-mud-snapper, bloated-catfish, bloated-trout,
@@ -48,8 +48,8 @@ export const FISH_REPORTS: Reports = {
     undercity: [3585, 16419], darnassus: [3555, 15942], barrens: [3337, 80011], alterac: [3061, 16788],
     duskwood: [2302, 3930], silverpine: [2107, 19800], riverglades: [2061, 42600],
     'loch-modan': [1914, 16497], wetlands: [1895, 31359], westfall: [1285, 15335],
-    'swamp-of-sorrows': [1076, 12379], 'thousand-needles': [875, 2498], durotar: [68, 19585],
-    tirisfal: [26, 22466],
+    'swamp-of-sorrows': [1076, 12379], 'thousand-needles': [875, 2498], shendralas: [162, 462],
+    durotar: [68, 19585], tirisfal: [26, 22466],
   },
   albacore: {
     darkshore: [20433, 67641], barrens: [18585, 80011], wetlands: [14516, 31359],
@@ -92,8 +92,8 @@ export const FISH_REPORTS: Reports = {
     dustwallow: [22927, 100194], desolace: [14642, 37116], stv: [12687, 168620], arathi: [7187, 12672],
     alterac: [5386, 16788], feralas: [4247, 62648], riverglades: [3699, 42600],
     'swamp-of-sorrows': [1963, 12379], 'thousand-needles': [1623, 2498], moonglade: [953, 9442],
-    'western-plaguelands': [787, 7990], hinterlands: [268, 8410], felwood: [114, 1114], ungoro: [53, 448],
-    azshara: [37, 27053], duskwood: [3, 3930],
+    'western-plaguelands': [787, 7990], shendralas: [300, 462], hinterlands: [268, 8410],
+    felwood: [114, 1114], ungoro: [53, 448], azshara: [37, 27053], duskwood: [3, 3930],
   },
   cod: {
     stv: [52005, 168620], dustwallow: [32260, 100194], riverglades: [9094, 42600], tanaris: [5389, 67152],

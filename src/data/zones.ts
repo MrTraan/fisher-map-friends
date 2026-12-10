@@ -40,7 +40,7 @@ export const ZONES: Zone[] = [
   { id: 'silithus', name: 'Silithus', continent: K, fishing: { minSkill: 330, noGetawaySkill: 425 }, grid: { c: 0, r: 6, w: 1, h: 1 } },
   { id: 'ungoro', name: "Un'Goro Crater", continent: K, fishing: { minSkill: 205, noGetawaySkill: 300 }, grid: { c: 1, r: 6, w: 1, h: 1 } },
   { id: 'tanaris', name: 'Tanaris', continent: K, fishing: { minSkill: 205, noGetawaySkill: 300 }, grid: { c: 2, r: 6, w: 2, h: 1 } },
-  { id: 'shendralas', name: "Shen'dralas", continent: K, isNew: true, grid: { c: 0, r: 7, w: 1, h: 1 } },
+  { id: 'shendralas', name: "Shen'dralas", continent: K, fishing: { minSkill: 130, noGetawaySkill: 225, estimated: true }, isNew: true, grid: { c: 0, r: 7, w: 1, h: 1 } },
 
   // Eastern Kingdoms
   { id: 'tirisfal', name: 'Tirisfal Glades', continent: E, side: 'horde', fishing: { minSkill: 1, noGetawaySkill: 25 }, grid: { c: 0, r: 0, w: 2, h: 1 } },
