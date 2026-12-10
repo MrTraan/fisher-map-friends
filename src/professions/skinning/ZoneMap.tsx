@@ -6,10 +6,11 @@ import { asset } from '../../lib/asset'
 import type { ZoneMapProps } from '../types'
 import { beastById, beastsIn } from './catalog'
 import { Difficulty } from './Difficulty'
-import { placesIn, type Place } from './places'
+import { MAP_HEIGHT, MAP_WIDTH, placesIn, type Place } from './places'
 import { colourAt, levelingSkill, USEFUL, type Colour } from './rules'
+import { bestSpots, SPOT_RADIUS } from './spots'
 
-const WIDTH = 1002, HEIGHT = 668 // of the zone map images
+const NAMED = 3 // beasts named for each spot
 const FLIP = 700 // labels of dots further right than this go on their left
 
 interface Dot extends Place {
@@ -32,11 +33,13 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
       const colour = at === null ? null : colourAt(b, at)
       const faded = beastId === undefined ? colour !== null && !USEFUL.includes(colour) : b.id !== beastId
       return placesIn(b.id, zone.id).map((p, i) => ({
-        x: (p.x / 100) * WIDTH, y: (p.y / 100) * HEIGHT, seen: p.seen, key: `${b.id}-${i}`, beast: b, colour, faded,
+        x: (p.x / 100) * MAP_WIDTH, y: (p.y / 100) * MAP_HEIGHT, seen: p.seen, key: `${b.id}-${i}`, beast: b, colour, faded,
       }))
     })
     return all.sort((a, b) => Number(b.faded) - Number(a.faded)) // the ones that matter on top
   }, [zone.id, beastId, at])
+  // Where to go, unless one beast is picked: its few dots say that already.
+  const spots = useMemo(() => (at === null || beastId !== undefined ? [] : bestSpots(zone.id, at)), [zone.id, beastId, at])
   const label = dots.find((d) => d.key === hovered)
 
   const name = zoneName(zone, lang)
@@ -60,14 +63,17 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
       </div>
 
       <div className="zone-map">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={t.mapOf(name)}>
+        <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label={t.mapOf(name)}>
           <image
             key={lang + zone.id}
             href={asset(`maps/zones/${lang}/${zone.id}.webp`)}
-            width={WIDTH}
-            height={HEIGHT}
+            width={MAP_WIDTH}
+            height={MAP_HEIGHT}
             onError={(e) => (e.currentTarget.style.display = 'none')} // rather than a huge "broken image" sign
           />
+          {spots.map((s, i) => (
+            <circle key={i} className="spot" cx={s.x} cy={s.y} r={SPOT_RADIUS} />
+          ))}
           {dots.map((d) => (
             <g
               key={d.key}
@@ -78,6 +84,14 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
             >
               <circle className="halo" cx={d.x} cy={d.y} r={beast ? 16 : 10} />
               <circle className="core" cx={d.x} cy={d.y} r={d.faded ? 2.5 : beast ? 6 : 4} />
+            </g>
+          ))}
+          {spots.map((s, i) => (
+            <g key={i} className="spot-number" transform={`translate(${s.x} ${Math.max(s.y - SPOT_RADIUS, 14)})`}>
+              <circle r={12} />
+              <text y={5} textAnchor="middle">
+                {i + 1}
+              </text>
             </g>
           ))}
           {label && (
@@ -95,6 +109,33 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
         </svg>
       </div>
 
+      {spots.length > 0 && at !== null && (
+        <section className="spots">
+          <h3>{t.skinning.spotsAt(at)}</h3>
+          <ol>
+            {spots.map((s, i) => (
+              <li key={i}>
+                <b aria-hidden="true">{i + 1}</b>
+                <span className="spot-place" title={t.skinning.spotPlace}>
+                  {Math.round((s.x / MAP_WIDTH) * 100)}, {Math.round((s.y / MAP_HEIGHT) * 100)}
+                </span>
+                <span className="difficulties">
+                  {USEFUL.filter((c) => s.colours[c] > 0).map((c) => (
+                    <Difficulty key={c} colour={c}>
+                      {s.colours[c]} {t.skinning.coloursMany[c]}
+                    </Difficulty>
+                  ))}
+                </span>
+                <span className="muted">
+                  {s.beasts.slice(0, NAMED).map((b) => beastName(b, lang)).join(', ')}
+                  {s.beasts.length > NAMED && ` ${t.skinning.andMore(s.beasts.length - NAMED)}`}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {dots.length === 0 ? (
         <p className="muted small">{t.skinning.noBeastsYet}</p>
       ) : (
@@ -111,7 +152,10 @@ export function ZoneMap({ zone, beastId, skill, onSelect }: ZoneMapProps) {
             {at !== null && USEFUL.map((c) => <Difficulty key={c} colour={c} />)}
             {beast ? <span>{t.skinning.fadedOthers}</span> : at !== null && <span>{t.skinning.fadedPlaces}</span>}
           </span>
-          <p>{t.skinning.placesNote}</p>
+          <p>
+            {t.skinning.placesNote}
+            {skill === null && !beast && ` ${t.skinning.spotsHint}`}
+          </p>
         </div>
       )}
     </>

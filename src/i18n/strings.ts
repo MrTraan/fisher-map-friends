@@ -92,6 +92,10 @@ const en = {
     fadedPlaces: 'Faded: no points for you',
     fadedOthers: 'Faded: other beasts',
     placesNote: 'Places are approximate: beasts roam, and there may be more.',
+    spotsAt: (skill: number) => `Best spots at ${skill}`,
+    spotsHint: 'Enter your skill at the top to see the best spots.',
+    spotPlace: 'Coordinates on the zone’s map',
+    andMore: (n: number) => `and ${n} more`,
 
     whereHeading: (n: number) => `Where to find it (${n} ${n === 1 ? 'zone' : 'zones'})`,
     colours: { red: 'Too hard', orange: 'Orange', yellow: 'Yellow', green: 'Green', grey: 'Grey' },
@@ -230,6 +234,10 @@ const fr: Strings = {
     fadedPlaces: 'Pâle : aucun point pour vous',
     fadedOthers: 'Pâle : autres bêtes',
     placesNote: 'Les emplacements sont approximatifs : les bêtes se déplacent, et il peut y en avoir d’autres.',
+    spotsAt: (skill: number) => `Meilleurs endroits à ${skill}`,
+    spotsHint: 'Entrez votre compétence en haut pour voir les meilleurs endroits.',
+    spotPlace: 'Coordonnées sur la carte de la zone',
+    andMore: (n: number) => `et ${n} de plus`,
 
     whereHeading: (n: number) => `Où la trouver (${n} ${n === 1 ? 'zone' : 'zones'})`,
     colours: { red: 'Trop difficile', orange: 'Orange', yellow: 'Jaune', green: 'Vert', grey: 'Gris' },

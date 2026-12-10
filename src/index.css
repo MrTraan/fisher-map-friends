@@ -302,6 +302,22 @@ main {
   paint-order: stroke; stroke: rgb(0 0 0 / 0.88); stroke-width: 4px; stroke-linejoin: round;
 }
 .place-detail { font-weight: 400; font-size: 13px; }
+.spot {
+  fill: rgb(255 255 255 / 0.1); stroke: #fff; stroke-width: 2.5; stroke-dasharray: 8 5; pointer-events: none;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.9));
+}
+.spot-number { pointer-events: none; }
+.spot-number circle { fill: #fff; stroke: rgb(0 0 0 / 0.85); stroke-width: 2; }
+.spot-number text { fill: #111; font-size: 15px; font-weight: 700; }
+.spots { display: grid; gap: 6px; }
+.spots h3 { font-size: 0.95rem; }
+.spots ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.spots li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.spots li > b {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--text); color: var(--surface);
+  font-size: 0.8rem; line-height: 20px; text-align: center;
+}
+.spot-place { font-weight: 600; font-variant-numeric: tabular-nums; }
 .place-key { display: grid; gap: 4px; }
 .dot.filled { background: var(--text); }
 .dot.hollow { background: transparent; border: 2px solid var(--text); box-sizing: border-box; }
