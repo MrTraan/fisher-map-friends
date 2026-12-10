@@ -4,7 +4,8 @@
 //
 // For each zone you fished in, it lists how often each item came up for you next to how
 // often Wowhead's reports say it comes up there. Zones and items are matched by their game
-// IDs, so catches logged with the game in another language count the same.
+// IDs, so catches logged with the game in another language count the same. The log also holds
+// the beasts you skinned, which this only counts.
 
 import { readFileSync } from 'node:fs'
 import { CONTAINERS } from '../src/data/containers.ts'
@@ -119,7 +120,7 @@ const list = (t: LuaValue | undefined): LuaTable[] =>
 // ---- The log ----
 
 interface Entry {
-  kind: string // 'catch'; logs from older versions may also hold 'escaped' and 'missed'
+  kind: string // 'catch' or 'skin'; logs from older versions may also hold 'escaped' and 'missed'
   zone: string // in the game's language at the time
   mapID?: number
   subzone?: string
@@ -138,12 +139,15 @@ if (!file) {
   process.exit(1)
 }
 const db = parseSavedVariables(readFileSync(file, 'utf8')).FishLogDB as LuaTable | undefined
-const entries: Entry[] = list(db?.entries).map((e) => ({
+const all: Entry[] = list(db?.entries).map((e) => ({
   ...(e as unknown as Entry),
   items: list(e.items) as unknown as Entry['items'],
 }))
+const entries = all.filter((e) => e.kind !== 'skin')
+const skins = all.length - entries.length
+if (skins > 0) console.log(`${skins} beasts skinned.`)
 if (entries.length === 0) {
-  console.log('The log is empty. Fish a bit, then /reload or log out so the game writes it.')
+  console.log('The log has no catches. Fish a bit, then /reload or log out so the game writes it.')
   process.exit(0)
 }
 
