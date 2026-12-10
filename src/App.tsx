@@ -1,16 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { ProfessionView } from './components/ProfessionView'
 import { SearchBar } from './components/SearchBar'
 import { CONTINENT_ART } from './data/mapArt'
 import type { Lang } from './i18n/names'
 import { useLang } from './i18n/useLang'
 import { asset } from './lib/asset'
+import { lazyPart } from './lib/lazyPart'
 import { load, save } from './lib/saved'
 import { PROFESSIONS } from './professions'
 import type { ProfessionId, TabId } from './professions/types'
 import { useAddress } from './professions/useAddress'
 
-const LogPage = lazy(() => import('./log/LogPage').then((m) => ({ default: m.LogPage })))
+const LogPage = lazyPart(() => import('./log/LogPage').then((m) => m.LogPage))
 
 const TABS: TabId[] = [...PROFESSIONS.map((p) => p.id), 'log']
 
@@ -111,19 +113,21 @@ export default function App() {
       </header>
 
       <main>
-        {profession ? (
-          <ProfessionView
-            profession={profession}
-            selection={selection}
-            skill={skill}
-            artAvailable={artAvailable}
-            onSelect={setSelection}
-          />
-        ) : (
-          <Suspense fallback={null}>
-            <LogPage selection={selection} onSelect={setSelection} />
-          </Suspense>
-        )}
+        <ErrorBoundary address={tabAddress(tab)}>
+          {profession ? (
+            <ProfessionView
+              profession={profession}
+              selection={selection}
+              skill={skill}
+              artAvailable={artAvailable}
+              onSelect={setSelection}
+            />
+          ) : (
+            <Suspense fallback={null}>
+              <LogPage selection={selection} onSelect={setSelection} />
+            </Suspense>
+          )}
+        </ErrorBoundary>
       </main>
     </div>
   )

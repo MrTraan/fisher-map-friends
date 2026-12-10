@@ -15,6 +15,11 @@ const en = {
   language: 'Language',
   close: 'Close (Esc)',
   nothingFound: 'Nothing found',
+  crash: {
+    title: 'This could not be shown',
+    text: 'Something went wrong. Reloading the page usually helps.',
+    reload: 'Reload the page',
+  },
   kindFish: 'Fish',
   kindContainer: 'Crate or chest',
   kindLoot: 'Loot',
@@ -216,6 +221,11 @@ const fr: Strings = {
   language: 'Langue',
   close: 'Fermer (Échap)',
   nothingFound: 'Aucun résultat',
+  crash: {
+    title: 'Affichage impossible',
+    text: 'Un problème est survenu. Recharger la page suffit en général.',
+    reload: 'Recharger la page',
+  },
   kindFish: 'Poisson',
   kindContainer: 'Caisse ou coffre',
   kindLoot: 'Butin',

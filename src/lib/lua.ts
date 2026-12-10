@@ -33,6 +33,7 @@ export function parseSavedVariables(text: string): Record<string, LuaValue> {
     if (c === '"') {
       let s = ''
       for (i++; text[i] !== '"'; i++) {
+        if (i >= text.length) throw new Error('the text at the end is cut off')
         if (text[i] !== '\\') {
           s += text[i]
           continue

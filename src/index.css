@@ -347,7 +347,7 @@ main {
 .log-replay span { min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .log-replay .button { min-width: 7em; }
 .log-file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.log-start {
+.log-start, .crash {
   grid-column: 1 / -1; justify-self: center; max-width: 620px; margin-top: 24px; padding: 24px; display: grid; gap: 14px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
 }

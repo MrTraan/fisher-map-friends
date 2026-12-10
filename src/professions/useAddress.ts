@@ -32,7 +32,7 @@ function selectionFrom(type: string | undefined, id: string | undefined, zone: s
 }
 
 /** What an address points at. Whatever it names that the app doesn't know is ignored. */
-function parse(hash: string): { tab: TabId; selection: Selection | null } {
+export function parse(hash: string): { tab: TabId; selection: Selection | null } {
   let parts: string[] = []
   try {
     parts = hash.slice(1).split('/').map(decodeURIComponent)
