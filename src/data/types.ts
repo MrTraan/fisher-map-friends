@@ -64,6 +64,10 @@ export interface Beast {
   levels: [lowest: number, highest: number]
   /** Elite in Classic. */
   elite?: boolean
+  /** What skinning it gives in Classic: the leather's item id, and in how many of 100 skins. Most common first. */
+  skins: [leather: number, percent: number][]
+  /** Not known from Classic: what other beasts of its level give. */
+  skinsGuessed?: boolean
   /** Zone id -> places it is known to stand in Classic, and places players saw it in WoW Forever. */
   zones: Record<string, [classic: number, seen: number]>
 }

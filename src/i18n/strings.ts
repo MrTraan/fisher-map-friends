@@ -34,7 +34,7 @@ const en = {
   skinning: {
     tab: 'Skinning',
     tagline: 'Skinning in WoW Forever',
-    searchPlaceholder: 'Search a zone or beast…',
+    searchPlaceholder: 'Search a zone, beast or leather…',
     mySkill: 'My skinning skill',
     skillPlaceholder: 'e.g. 120',
     lockedHint: 'Faded zones have nothing that would raise your skill.',
@@ -83,6 +83,18 @@ const en = {
     places: (n: number) => `${n} known places`,
     classicData: 'Classic data',
     pointsHeading: 'Gives points',
+
+    // Leather
+    leatherKind: 'Leather',
+    leatherHeading: 'Leather',
+    leatherNote: 'How often a skin gives it in Classic. Forever may differ.',
+    leatherGuess: 'A guess, from what other beasts of its level give in Classic.',
+    leatherZones: (n: number) => `Where to get it (${n} ${n === 1 ? 'zone' : 'zones'})`,
+    leatherZonesNote: 'How many skins would give it if you skinned the beast at every known place once.',
+    leatherBeasts: 'Beasts that give it most often',
+    ofSkins: (percent: string) => `${percent} of skins there`,
+    leatherWhere: 'Where to get leather',
+    leatherMore: 'Search at the top for hides and scales.',
 
     // Map of one zone
     worldMap: 'World map',
@@ -180,7 +192,7 @@ const fr: Strings = {
   skinning: {
     tab: 'Dépeçage',
     tagline: 'Le dépeçage dans WoW Forever',
-    searchPlaceholder: 'Chercher une zone ou une bête…',
+    searchPlaceholder: 'Chercher une zone, une bête ou un cuir…',
     mySkill: 'Ma compétence de dépeçage',
     skillPlaceholder: 'ex. 120',
     lockedHint: 'Les zones pâles n’ont rien qui augmente votre compétence.',
@@ -226,6 +238,17 @@ const fr: Strings = {
     places: (n: number) => `${n} emplacements connus`,
     classicData: 'données de Classic',
     pointsHeading: 'Donne des points',
+
+    leatherKind: 'Cuir',
+    leatherHeading: 'Cuir',
+    leatherNote: 'Part des dépeçages qui en donnent dans Classic. Forever peut différer.',
+    leatherGuess: 'Estimation, d’après ce que donnent d’autres bêtes de son niveau dans Classic.',
+    leatherZones: (n: number) => `Où en trouver (${n} ${n === 1 ? 'zone' : 'zones'})`,
+    leatherZonesNote: 'Le nombre de dépeçages qui en donneraient en dépeçant une fois la bête de chaque emplacement connu.',
+    leatherBeasts: 'Bêtes qui en donnent le plus souvent',
+    ofSkins: (percent: string) => `${percent} des dépeçages`,
+    leatherWhere: 'Où trouver du cuir',
+    leatherMore: 'Cherchez les peaux et les écailles en haut de la page.',
 
     worldMap: 'Carte du monde',
     showAll: 'Montrer toutes les bêtes de la zone',

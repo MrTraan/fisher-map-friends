@@ -140,6 +140,27 @@ export const ITEM_NAMES_FR: Record<number, string> = {
   4234: "Cuir lourd", // Heavy Leather
   4304: "Cuir épais", // Thick Leather
   8170: "Cuir robuste", // Rugged Leather
+  2934: "Lanières de cuir déchirées", // Ruined Leather Scraps
+  783: "Peau légère", // Light Hide
+  4232: "Peau moyenne", // Medium Hide
+  4235: "Peau lourde", // Heavy Hide
+  8169: "Peau épaisse", // Thick Hide
+  8171: "Peau robuste", // Rugged Hide
+  7286: "Ecaille de dragonnet noir", // Black Whelp Scale
+  7287: "Ecaille de dragonnet rouge", // Red Whelp Scale
+  7392: "Ecaille de dragonnet vert", // Green Whelp Scale
+  7428: "Peau de félin des ombres", // Shadowcat Hide
+  8154: "Ecaille de scorpide", // Scorpid Scale
+  8165: "Ecaille de dragon usée", // Worn Dragonscale
+  8167: "Ecaille de tortue", // Turtle Scale
+  8368: "Peau de loup épaisse", // Thick Wolfhide
+  15408: "Ecaille de scorpide épaisse", // Heavy Scorpid Scale
+  15412: "Ecaille de dragon vert", // Green Dragonscale
+  15415: "Ecaille de dragon bleu", // Blue Dragonscale
+  15416: "Ecaille de dragon noir", // Black Dragonscale
+  15419: "Cuir d'ours de guerre", // Warbear Leather
+  15422: "Cuir de sabre-de-givre", // Frostsaber Leather
+  15423: "Cuir de chimère", // Chimera Leather
   858: "Potion de soins inférieure", // Lesser Healing Potion
   2455: "Potion de mana mineure", // Minor Mana Potion
   929: "Potion de soins", // Healing Potion

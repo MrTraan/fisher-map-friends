@@ -7,8 +7,9 @@ import { beastName, zoneName, zoneNote } from '../../i18n/names'
 import { useLang } from '../../i18n/useLang'
 import { zoneById } from '../../lib/selection'
 import type { PanelProps } from '../types'
-import { beastById, beastsIn, bestZones, coloursIn, levelRange, PATH, places, seenInForever, zonesOf, type PathStep } from './catalog'
+import { beastById, beastsIn, bestZones, coloursIn, leatherIn, leatherOf, LEATHERS, levelRange, PATH, places, range, seenInForever, zonesOf, type PathStep } from './catalog'
 import { Difficulty } from './Difficulty'
+import { LeatherDetail, LeatherLink, LeatherSection } from './Leather'
 import { colourAt, levelingSkill, MAX_SKILL, orangePerPoint, steps, USEFUL, type Colour } from './rules'
 
 type OnSelect = PanelProps['onSelect']
@@ -61,8 +62,6 @@ function Stats({ items }: { items: [label: string, value: ReactNode][] }) {
     </div>
   )
 }
-
-const range = ([from, to]: [number, number]) => (from === to ? `${from}` : `${from}–${to}`)
 
 function BeastRow({ beast, zoneId, skill, onSelect }: { beast: Beast; zoneId: string; skill: number | null; onSelect: OnSelect }) {
   const { lang, t } = useLang()
@@ -118,6 +117,7 @@ function ZoneDetail({ zone, skill, onSelect }: { zone: Zone; skill: number | nul
           {t.skinning.atSkill(at)} {useful ? <ColourCounts zoneId={zone.id} skill={at} /> : t.skinning.nothingForYou}
         </p>
       )}
+      {beasts.length > 0 && <LeatherSection leather={leatherIn(zone.id)} note={t.skinning.leatherNote} onSelect={onSelect} />}
       <section>
         <h3>{t.skinning.beastsHeading}</h3>
         {beasts.length === 0 ? (
@@ -171,6 +171,11 @@ function BeastDetail({ beast, skill, onSelect }: { beast: Beast; skill: number |
           </p>
         )}
       </section>
+      <LeatherSection
+        leather={leatherOf(beast)}
+        note={beast.skinsGuessed ? t.skinning.leatherGuess : t.skinning.leatherNote}
+        onSelect={onSelect}
+      />
       <section>
         <h3>{t.skinning.whereHeading(zones.length)}</h3>
         <ul className="share-list">
@@ -261,6 +266,17 @@ function Guide({ skill, onSelect }: { skill: number | null; onSelect: OnSelect }
           ))}
         </ol>
       </section>
+      <section>
+        <h3>{t.skinning.leatherWhere}</h3>
+        <ul className="chips">
+          {LEATHERS.slice(0, 5).map((name) => (
+            <li key={name}>
+              <LeatherLink name={name} onSelect={onSelect} />
+            </li>
+          ))}
+        </ul>
+        <p className="muted small leather-note">{t.skinning.leatherMore}</p>
+      </section>
     </div>
   )
 }
@@ -274,5 +290,6 @@ export function SkinningPanel({ selection, skill, onSelect }: PanelProps) {
     const beast = beastById.get(selection.id)
     if (beast) return <BeastDetail beast={beast} skill={skill} onSelect={onSelect} />
   }
+  if (selection?.type === 'loot') return <LeatherDetail name={selection.name} onSelect={onSelect} />
   return <Guide skill={skill} onSelect={onSelect} />
 }

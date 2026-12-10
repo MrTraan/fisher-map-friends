@@ -17,8 +17,8 @@ ForeverDB.net (https://foreverdb.net)" with the link, where the work lists its c
 
 ## CMaNGOS classic-db (GPL-3.0)
 
-The Classic spawn points in ForeverDB's data come from the
-[CMaNGOS Classic database](https://github.com/cmangos/classic-db), Copyright (C) the CMaNGOS
+The Classic spawn points in ForeverDB's data, and the leather each beast gives in
+`src/data/skinning.ts`, come from the [CMaNGOS Classic database](https://github.com/cmangos/classic-db), Copyright (C) the CMaNGOS
 project and its contributors.
 
 ## pfQuest (MIT)

@@ -1,5 +1,5 @@
-// Wowhead item id and icon name for each fish, container and loot item, keyed by item name.
-// Looked up from Wowhead's Classic tooltip data. Icons are loaded straight from Wowhead's image host.
+// Wowhead item id and icon name for each fish, container, loot item and leather, keyed by item
+// name. Looked up from Wowhead's Classic tooltip data, and from the game's for leather. Icons are loaded straight from Wowhead's image host.
 
 export const WOWHEAD: Record<string, [id: number, icon: string]> = {
   // Fish
@@ -84,6 +84,27 @@ export const WOWHEAD: Record<string, [id: number, icon: string]> = {
   'Heavy Leather': [4234, 'inv_misc_leatherscrap_07'],
   'Thick Leather': [4304, 'inv_misc_leatherscrap_08'],
   'Rugged Leather': [8170, 'inv_misc_leatherscrap_02'],
+  'Ruined Leather Scraps': [2934, 'inv_misc_pelt_bear_ruin_05'],
+  'Light Hide': [783, 'inv_misc_pelt_wolf_ruin_02'],
+  'Medium Hide': [4232, 'inv_misc_pelt_boar_ruin_02'],
+  'Heavy Hide': [4235, 'inv_misc_pelt_wolf_ruin_03'],
+  'Thick Hide': [8169, 'inv_misc_pelt_bear_ruin_01'],
+  'Rugged Hide': [8171, 'inv_misc_pelt_bear_ruin_02'],
+  'Black Whelp Scale': [7286, 'inv_misc_monsterscales_08'],
+  'Red Whelp Scale': [7287, 'inv_misc_monsterscales_16'],
+  'Green Whelp Scale': [7392, 'inv_misc_monsterscales_12'],
+  'Shadowcat Hide': [7428, 'inv_misc_pelt_01'],
+  'Scorpid Scale': [8154, 'inv_misc_monsterscales_02'],
+  'Worn Dragonscale': [8165, 'inv_misc_monsterscales_17'],
+  'Turtle Scale': [8167, 'inv_misc_monsterscales_11'],
+  'Thick Wolfhide': [8368, 'inv_misc_pelt_02'],
+  'Heavy Scorpid Scale': [15408, 'inv_misc_monsterscales_03'],
+  'Green Dragonscale': [15412, 'inv_misc_monsterscales_11'],
+  'Blue Dragonscale': [15415, 'inv_misc_monsterscales_09'],
+  'Black Dragonscale': [15416, 'inv_misc_monsterscales_07'],
+  'Warbear Leather': [15419, 'inv_misc_pelt_bear_ruin_05'],
+  'Frostsaber Leather': [15422, 'inv_misc_pelt_06'],
+  'Chimera Leather': [15423, 'inv_misc_leatherscrap_01'],
   'Lesser Healing Potion': [858, 'inv_potion_50'],
   'Minor Mana Potion': [2455, 'inv_potion_70'],
   'Healing Potion': [929, 'inv_potion_51'],
