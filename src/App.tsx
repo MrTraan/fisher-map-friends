@@ -2,7 +2,6 @@ import { Suspense, useEffect, useState } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ProfessionView } from './components/ProfessionView'
 import { SearchBar } from './components/SearchBar'
-import { CONTINENT_ART } from './data/mapArt'
 import type { Lang } from './i18n/names'
 import { useLang } from './i18n/useLang'
 import { asset } from './lib/asset'
@@ -16,28 +15,6 @@ const LogPage = lazyPart(() => import('./log/LogPage').then((m) => m.LogPage))
 
 const TABS: TabId[] = [...PROFESSIONS.map((p) => p.id), 'log']
 
-/** True once both continent images have loaded; false if either is missing. */
-function useArtAvailable() {
-  const [available, setAvailable] = useState(false)
-  useEffect(() => {
-    let cancelled = false
-    const load = (src: string) =>
-      new Promise<boolean>((resolve) => {
-        const img = new Image()
-        img.onload = () => resolve(true)
-        img.onerror = () => resolve(false)
-        img.src = src
-      })
-    Promise.all(Object.values(CONTINENT_ART).map((a) => load(asset(a.src)))).then((ok) => {
-      if (!cancelled) setAvailable(ok.every(Boolean))
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-  return available
-}
-
 export default function App() {
   const { lang, setLang, t } = useLang()
   const { tab, profession, selection, setSelection, tabAddress } = useAddress()
@@ -50,7 +27,6 @@ export default function App() {
     setSkillTexts({ ...skillTexts, [id]: text })
     save(`skill-${id}`, text)
   }
-  const artAvailable = useArtAvailable()
   // Escape closes the selection, unless it is meant for a text field.
   useEffect(() => {
     if (!selection) return
@@ -119,7 +95,6 @@ export default function App() {
               profession={profession}
               selection={selection}
               skill={skill}
-              artAvailable={artAvailable}
               onSelect={setSelection}
             />
           ) : (

@@ -26,8 +26,6 @@ export interface Zone {
   }
   /** Zone added in WoW Forever. */
   isNew?: boolean
-  /** Position on the schematic map, in grid cells within the continent. */
-  grid?: { c: number; r: number; w: number; h: number }
   note?: string
 }
 

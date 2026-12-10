@@ -4,22 +4,18 @@ import { useLang } from '../i18n/useLang'
 import { load, save } from '../lib/saved'
 import { zoneById, type Selection } from '../lib/selection'
 import type { Profession } from '../professions/types'
-import { ArtMapView, type MapMode } from './ArtMapView'
-import type { MapProps } from './mapShared'
-import { MapView } from './MapView'
+import { ArtMapView, type MapMode, type MapProps } from './ArtMapView'
 import { SidePanel } from './SidePanel'
 
 interface Props {
   profession: Profession
   selection: Selection | null
   skill: number | null
-  /** Whether the continents' artwork could be loaded. */
-  artAvailable: boolean
   onSelect: (s: Selection | null) => void
 }
 
 /** A profession's tab, below the header: its map and panel. */
-export function ProfessionView({ profession, selection, skill, artAvailable, onSelect }: Props) {
+export function ProfessionView({ profession, selection, skill, onSelect }: Props) {
   const { lang, t } = useLang()
   const [mapMode, setMapMode] = useState<MapMode>(() => {
     const saved = load('mapMode')
@@ -37,6 +33,7 @@ export function ProfessionView({ profession, selection, skill, artAvailable, onS
   const offMap = profession.zones.filter((z) => z.continent === 'other')
 
   const mapProps: MapProps = {
+    mode: mapMode,
     zones: profession.zones,
     look: (z) => profession.zoneLook(z, skill, lang, t),
     highlighted,
@@ -60,19 +57,17 @@ export function ProfessionView({ profession, selection, skill, artAvailable, onS
         ) : (
           <>
             <div className="map-toolbar">
-              {artAvailable && (
-                <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
-                  <span>{t.zonesAs}</span>
-                  {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
-                    <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
-                      {t.modes[m]}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="mode-toggle" role="group" aria-label={t.zonesAsLabel}>
+                <span>{t.zonesAs}</span>
+                {(['glow', 'shapes', 'dots'] as MapMode[]).map((m) => (
+                  <button key={m} type="button" aria-pressed={mapMode === m} onClick={() => chooseMapMode(m)}>
+                    {t.modes[m]}
+                  </button>
+                ))}
+              </div>
               <Legend skill={skill} />
             </div>
-            {artAvailable ? <ArtMapView mode={mapMode} {...mapProps} /> : <MapView {...mapProps} />}
+            <ArtMapView {...mapProps} />
             {skill !== null && <p className="muted small">{own.lockedHint}</p>}
             {offMap.length > 0 && (
               <div className="off-map">

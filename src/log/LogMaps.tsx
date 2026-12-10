@@ -45,7 +45,12 @@ export function LogWorld({ entries, onZone }: { entries: LogEntry[]; onZone: (id
           <figure key={continent}>
             <figcaption>{title}</figcaption>
             <svg className="map art" viewBox={art.crop.join(' ')} role="group" aria-label={t.mapOf(title)}>
-              <image href={asset(art.src)} width={art.width} height={art.height} />
+              <image
+                href={asset(art.src)}
+                width={art.width}
+                height={art.height}
+                onError={(e) => (e.currentTarget.style.display = 'none')} // rather than a huge "broken image" sign
+              />
               {zones.map((z) => (
                 <g
                   key={z.id}

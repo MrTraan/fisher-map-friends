@@ -1,21 +1,33 @@
 import { CONTINENT_ART, ZONE_POS } from '../data/mapArt'
 import { ZONE_GLOWS, glowUrl } from '../data/zoneGlows'
 import { ZONE_SHAPES } from '../data/zoneShapes'
-import type { Continent } from '../data/types'
+import type { Continent, Zone } from '../data/types'
 import { useLang } from '../i18n/useLang'
 import { continentName, zoneName } from '../i18n/names'
 import { asset } from '../lib/asset'
-import type { MapProps } from './mapShared'
+import type { ZoneLook } from '../professions/types'
 
 const CONTINENTS: Continent[] = ['kalimdor', 'eastern-kingdoms']
 
 export type MapMode = 'glow' | 'shapes' | 'dots'
 
+export interface MapProps {
+  mode: MapMode
+  /** The zones to draw. */
+  zones: Zone[]
+  look: (zone: Zone) => ZoneLook
+  highlighted: Set<string>
+  /** True when the highlight comes from a fish, beast or item, so other zones are dimmed. */
+  dimOthers: boolean
+  selectedZone: string | null
+  onSelect: (zoneId: string) => void
+}
+
 /**
  * Continent artwork with every zone clickable, drawn as the game's own soft highlight
  * ('glow'), as a traced outline filled with colour ('shapes') or as one marker ('dots').
  */
-export function ArtMapView({ mode, zones: allZones, look, highlighted, dimOthers, selectedZone, onSelect }: MapProps & { mode: MapMode }) {
+export function ArtMapView({ mode, zones: allZones, look, highlighted, dimOthers, selectedZone, onSelect }: MapProps) {
   const { lang, t } = useLang()
   return (
     <div className="art-maps">
@@ -31,7 +43,12 @@ export function ArtMapView({ mode, zones: allZones, look, highlighted, dimOthers
           <figure key={continent}>
             <figcaption>{title}</figcaption>
             <svg className="map art" viewBox={`${cx} ${cy} ${cw} ${ch}`} role="group" aria-label={t.mapOf(title)}>
-              <image href={asset(art.src)} width={art.width} height={art.height} />
+              <image
+                href={asset(art.src)}
+                width={art.width}
+                height={art.height}
+                onError={(e) => (e.currentTarget.style.display = 'none')} // rather than a huge "broken image" sign
+              />
               {zones.map((z) => {
                 const [x, y] = ZONE_POS[z.id]
                 const { tier, locked, label, description } = look(z)

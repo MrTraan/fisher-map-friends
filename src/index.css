@@ -95,25 +95,12 @@ main {
 .map-wrap { min-width: 0; display: grid; gap: 10px; }
 .map { width: 100%; height: auto; display: block; }
 
-.continent { fill: var(--muted); font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
-.zone { cursor: pointer; outline: none; }
-.zone rect { stroke: transparent; stroke-width: 3; transition: opacity 0.15s; }
-.zone.tier-0 rect, .swatch.tier-0 { fill: var(--tier-0); background: var(--tier-0); }
-.zone.tier-1 rect, .swatch.tier-1 { fill: var(--tier-1); background: var(--tier-1); }
-.zone.tier-2 rect, .swatch.tier-2 { fill: var(--tier-2); background: var(--tier-2); }
-.zone.tier-3 rect, .swatch.tier-3 { fill: var(--tier-3); background: var(--tier-3); }
-.zone.tier-4 rect, .swatch.tier-4 { fill: var(--tier-4); background: var(--tier-4); }
-.zone.tier-5 rect, .swatch.tier-5 { fill: var(--tier-5); background: var(--tier-5); }
-.zone:hover rect, .zone:focus-visible rect { stroke: var(--text); }
-.zone.hit rect, .zone.selected rect { stroke: var(--accent); }
-.zone.dim { opacity: 0.25; }
-.zone.locked rect { stroke-dasharray: 6 4; stroke: var(--muted); fill-opacity: 0.35; }
-.zone.locked.hit rect { stroke: var(--accent); }
-.zone-name { fill: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
-.zone-skill { fill: rgb(255 255 255 / 0.8); font-size: 11px; pointer-events: none; }
-.zone.tier-0 text, .zone.tier-1 text, .zone.tier-2 text { fill: var(--bg); }
-.zone.hit rect, .zone.selected rect { fill: var(--accent); }
-.zone.hit text, .zone.selected text { fill: var(--on-accent); }
+.swatch.tier-0 { background: var(--tier-0); }
+.swatch.tier-1 { background: var(--tier-1); }
+.swatch.tier-2 { background: var(--tier-2); }
+.swatch.tier-3 { background: var(--tier-3); }
+.swatch.tier-4 { background: var(--tier-4); }
+.swatch.tier-5 { background: var(--tier-5); }
 
 .art-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .art-maps figure { margin: 0; display: grid; gap: 6px; }

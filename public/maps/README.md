@@ -1,7 +1,6 @@
 # Map artwork
 
 The continent and zone maps are the WoW Forever world maps, copyrighted to Blizzard Entertainment.
-If a continent image is missing, the app shows a schematic map instead.
 
 | File | Source |
 |---|---|

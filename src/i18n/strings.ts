@@ -172,7 +172,6 @@ const en = {
   footnote:
     'Where fish and crates are caught comes from the "Fished in" catch reports in Wowhead\'s WoW Forever database. ' +
     'Skill levels, pools and crate contents are still Classic-era data, and fish new in Forever are missing.',
-  schematicMap: 'Schematic map of Azeroth',
   mapOf: (name: string) => `Map of ${name}`,
   needs: (skill: number) => `needs ${skill}`,
   zoneLabel: (name: string, skill: number) => `${name}, skill ${skill} to cast`,
@@ -370,7 +369,6 @@ const fr: Strings = {
     'Les lieux de pêche des poissons et des caisses viennent des relevés « Pêché dans » de la base WoW Forever de Wowhead. ' +
     'Les niveaux de compétence, les bancs et le contenu des caisses sont encore des données de Classic, et les poissons ' +
     'nouveaux dans Forever manquent.',
-  schematicMap: 'Carte schématique d’Azeroth',
   mapOf: (name: string) => `Carte : ${name}`,
   needs: (skill: number) => `requiert ${skill}`,
   zoneLabel: (name: string, skill: number) => `${name}, compétence ${skill} pour pêcher`,
