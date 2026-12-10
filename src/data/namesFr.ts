@@ -195,4 +195,54 @@ export const ITEM_NAMES_FR: Record<number, string> = {
   7080: "Essence d'eau", // Essence of Water
   7070: "Eau élémentaire", // Elemental Water
   7079: "Globe d'eau", // Globe of Water
+  2447: "Pacifique", // Peacebloom
+  765: "Feuillargent", // Silverleaf
+  2449: "Terrestrine", // Earthroot
+  785: "Mage royal", // Mageroyal
+  2450: "Eglantine", // Briarthorn
+  3820: "Etouffante", // Stranglekelp
+  2453: "Doulourante", // Bruiseweed
+  3355: "Aciérite sauvage", // Wild Steelbloom
+  3369: "Tombeline", // Grave Moss
+  3356: "Sang-royal", // Kingsblood
+  3357: "Vietérule", // Liferoot
+  3818: "Pâlerette", // Fadeleaf
+  3821: "Dorépine", // Goldthorn
+  3358: "Moustache de Khadgar", // Khadgar's Whisker
+  3819: "Hivernale", // Wintersbite
+  4625: "Fleur de feu", // Firebloom
+  8831: "Lotus pourpre", // Purple Lotus
+  8836: "Larmes d'Arthas", // Arthas' Tears
+  8838: "Soleillette", // Sungrass
+  8839: "Aveuglette", // Blindweed
+  8845: "Champignon fantôme", // Ghost Mushroom
+  8846: "Gromsang", // Gromsblood
+  13464: "Sansam doré", // Golden Sansam
+  13463: "Feuillerêve", // Dreamfoil
+  13465: "Sauge-argent des montagnes", // Mountain Silversage
+  13466: "Fleur de peste", // Plaguebloom
+  13467: "Calot de glace", // Icecap
+  13468: "Lotus noir", // Black Lotus
+  2452: "Chardonnier", // Swiftthistle
+  8153: "Sauvageonne", // Wildvine
+  2770: "Minerai de cuivre", // Copper Ore
+  2771: "Minerai d'étain", // Tin Ore
+  2775: "Minerai d'argent", // Silver Ore
+  2772: "Minerai de fer", // Iron Ore
+  2776: "Minerai d'or", // Gold Ore
+  3858: "Minerai de mithril", // Mithril Ore
+  11370: "Minerai de sombrefer", // Dark Iron Ore
+  7911: "Minerai de vrai-argent", // Truesilver Ore
+  10620: "Minerai de thorium", // Thorium Ore
+  3340: "Minerai d'incendicite", // Incendicite Ore
+  4278: "Minerai de pierre de sang inférieur", // Lesser Bloodstone Ore
+  2835: "Pierre brute", // Rough Stone
+  2836: "Pierre grossière", // Coarse Stone
+  2838: "Pierre lourde", // Heavy Stone
+  7912: "Pierre solide", // Solid Stone
+  12365: "Pierre dense", // Dense Stone
+  12363: "Cristal des arcanes", // Arcane Crystal
+  11754: "Diamant noir", // Black Diamond
+  9262: "Vitriol noir", // Black Vitriol
+  11382: "Sang de la montagne", // Blood of the Mountain
 }

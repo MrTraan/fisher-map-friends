@@ -14,6 +14,10 @@ describe('an address brings back what it was made from', () => {
     ['skinning', { type: 'beast', id: 3816 }],
     ['skinning', { type: 'beast', id: 3816, zone: 'ashenvale' }],
     ['skinning', { type: 'loot', name: 'Light Leather' }],
+    ['mining', { type: 'node', id: 1731 }],
+    ['mining', { type: 'node', id: 1731, zone: 'durotar' }],
+    ['mining', { type: 'loot', name: 'Copper Ore' }],
+    ['herbalism', { type: 'node', id: 1618 }],
     ['log', null],
     ['log', { type: 'zone', id: 'ashenvale' }],
   ]
@@ -35,6 +39,9 @@ test.each([
   ['#fishing/constructor/x', 'fishing'],
   ['#skinning/beast/wolf', 'skinning'],
   ['#skinning/beast/3816/stormwind', 'skinning'], // not a zone it lives in
+  ['#mining/node/1618', 'mining'], // an herb
+  ['#mining/beast/1731', 'mining'],
+  ['#skinning/node/1731', 'skinning'],
   ['#log/fish/blackmouth', 'log'],
   ['#%E0%A4%A', 'fishing'], // not valid at all
 ])('%s is ignored', (address, tab) => {

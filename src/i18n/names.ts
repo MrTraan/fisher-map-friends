@@ -2,7 +2,7 @@
 // names, which also serve as keys; these functions give what to show.
 
 import { CONTINENT_NAMES_FR, ITEM_NAMES_FR, ZONE_NAMES_FR } from '../data/namesFr'
-import type { Beast, Container, Continent, Fish, Pool, Zone } from '../data/types'
+import type { Container, Continent, Fish, Pool, Zone } from '../data/types'
 import { WOWHEAD } from '../data/wowhead'
 import {
   CONTAINER_KINDS_FR,
@@ -40,6 +40,7 @@ export const zoneNote = (z: Zone, lang: Lang) => z.note && ((lang === 'fr' && ZO
 /** A zone's note about fishing, or else its general note. */
 export const fishingZoneNote = (z: Zone, lang: Lang) =>
   (z.fishing?.note && ((lang === 'fr' && FISHING_NOTES_FR[z.id]) || z.fishing.note)) || zoneNote(z, lang)
-export const beastName = (b: Beast, lang: Lang) => (lang === 'fr' && b.nameFr) || b.name
+/** A beast, ore vein or herb. */
+export const sourceName = (s: { name: string; nameFr?: string }, lang: Lang) => (lang === 'fr' && s.nameFr) || s.name
 export const containerNote = (c: Container, lang: Lang) => (lang === 'fr' && CONTAINER_NOTES_FR[c.id]) || c.note
 export const poolNote = (p: Pool, lang: Lang) => (lang === 'fr' && POOL_NOTES_FR[p.id]) || p.note

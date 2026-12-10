@@ -1,5 +1,5 @@
-// Wowhead item id and icon name for each fish, container, loot item and leather, keyed by item
-// name. Looked up from Wowhead's Classic tooltip data, and from the game's for leather. Icons are loaded straight from Wowhead's image host.
+// Wowhead item id and icon name for each fish, container, loot item, leather, herb and ore, keyed by
+// item name. Looked up from Wowhead's Classic tooltip data, and from the game's for leather, herbs and ore. Icons are loaded straight from Wowhead's image host.
 
 export const WOWHEAD: Record<string, [id: number, icon: string]> = {
   // Fish
@@ -139,6 +139,60 @@ export const WOWHEAD: Record<string, [id: number, icon: string]> = {
   'Essence of Water': [7080, 'spell_nature_acid_01'],
   'Elemental Water': [7070, 'inv_potion_03'],
   'Globe of Water': [7079, 'inv_misc_orb_01'],
+
+  // Herbs
+  Peacebloom: [2447, 'inv_misc_flower_02'],
+  Silverleaf: [765, 'inv_misc_herb_10'],
+  Earthroot: [2449, 'inv_misc_herb_07'],
+  Mageroyal: [785, 'inv_jewelry_talisman_03'],
+  Briarthorn: [2450, 'inv_misc_root_01'],
+  Stranglekelp: [3820, 'inv_misc_herb_11'],
+  Bruiseweed: [2453, 'inv_misc_herb_01'],
+  'Wild Steelbloom': [3355, 'inv_misc_flower_01'],
+  'Grave Moss': [3369, 'inv_misc_dust_02'],
+  Kingsblood: [3356, 'inv_misc_herb_03'],
+  Liferoot: [3357, 'inv_misc_root_02'],
+  Fadeleaf: [3818, 'inv_misc_herb_12'],
+  Goldthorn: [3821, 'inv_misc_herb_15'],
+  "Khadgar's Whisker": [3358, 'inv_misc_herb_08'],
+  Wintersbite: [3819, 'inv_misc_flower_03'],
+  Firebloom: [4625, 'inv_misc_herb_19'],
+  'Purple Lotus': [8831, 'inv_misc_herb_17'],
+  "Arthas' Tears": [8836, 'inv_misc_herb_13'],
+  Sungrass: [8838, 'inv_misc_herb_18'],
+  Blindweed: [8839, 'inv_misc_herb_14'],
+  'Ghost Mushroom': [8845, 'inv_mushroom_08'],
+  Gromsblood: [8846, 'inv_misc_herb_16'],
+  'Golden Sansam': [13464, 'inv_misc_herb_sansamroot'],
+  Dreamfoil: [13463, 'inv_misc_herb_dreamfoil'],
+  'Mountain Silversage': [13465, 'inv_misc_herb_mountainsilversage'],
+  Plaguebloom: [13466, 'inv_misc_herb_plaguebloom'],
+  Icecap: [13467, 'inv_misc_herb_icecap'],
+  'Black Lotus': [13468, 'inv_misc_herb_blacklotus'],
+  Swiftthistle: [2452, 'inv_misc_herb_04'],
+  Wildvine: [8153, 'inv_misc_herb_03'],
+
+  // Ore, and what comes with it
+  'Copper Ore': [2770, 'inv_ore_copper_01'],
+  'Tin Ore': [2771, 'inv_ore_tin_01'],
+  'Silver Ore': [2775, 'inv_stone_16'],
+  'Iron Ore': [2772, 'inv_ore_iron_01'],
+  'Gold Ore': [2776, 'inv_ore_gold_01'],
+  'Mithril Ore': [3858, 'inv_ore_mithril_02'],
+  'Dark Iron Ore': [11370, 'inv_ore_mithril_01'],
+  'Truesilver Ore': [7911, 'inv_ore_truesilver_01'],
+  'Thorium Ore': [10620, 'inv_ore_thorium_02'],
+  'Incendicite Ore': [3340, 'inv_ore_thorium_01'],
+  'Lesser Bloodstone Ore': [4278, 'inv_ore_thorium_01'],
+  'Rough Stone': [2835, 'inv_stone_06'],
+  'Coarse Stone': [2836, 'inv_stone_09'],
+  'Heavy Stone': [2838, 'inv_stone_12'],
+  'Solid Stone': [7912, 'inv_stone_10'],
+  'Dense Stone': [12365, 'inv_misc_stonetablet_07'],
+  'Arcane Crystal': [12363, 'inv_misc_gem_topaz_01'],
+  'Black Diamond': [11754, 'inv_misc_gem_01'],
+  'Black Vitriol': [9262, 'inv_misc_gem_sapphire_03'],
+  'Blood of the Mountain': [11382, 'inv_misc_gem_bloodstone_03'],
 }
 
 export function iconUrl(name: string, size: 'small' | 'medium' | 'large' = 'medium') {
@@ -155,3 +209,7 @@ export function wowheadUrl(name: string, lang: 'en' | 'fr' = 'en') {
 /** A creature's Wowhead Forever page, in French with lang 'fr'. */
 export const npcUrl = (id: number, lang: 'en' | 'fr' = 'en') =>
   `https://www.wowhead.com/forever${lang === 'fr' ? '/fr' : ''}/npc=${id}`
+
+/** An ore vein's or herb's Wowhead Forever page, in French with lang 'fr'. */
+export const objectUrl = (id: number, lang: 'en' | 'fr' = 'en') =>
+  `https://www.wowhead.com/forever${lang === 'fr' ? '/fr' : ''}/object=${id}`

@@ -5,7 +5,7 @@ import { useLang } from '../i18n/useLang'
 import { zoneById, type Selection } from '../lib/selection'
 import { LogWorld, LogZone } from './LogMaps'
 import { LogPanel } from './LogPanel'
-import type { LogEntry } from './readLog'
+import { LOG_KINDS, type LogKind } from './readLog'
 import { isOf, type Pick } from './spots'
 import { useLog } from './useLog'
 
@@ -62,14 +62,15 @@ function FileButton({ onFile, children }: { onFile: (f: File) => void; children:
   )
 }
 
-/** The player's own catches and skinned beasts, from the Fish Log addon. */
+/** What the player gathered, from the Fish Log addon. */
 export function LogPage({ selection, onSelect }: { selection: Selection | null; onSelect: (s: Selection | null) => void }) {
   const { lang, t } = useLang()
   const { log, problem, open, forget } = useLog()
-  const [kind, setKind] = useState<'all' | LogEntry['kind']>('all')
+  const [kind, setKind] = useState<'all' | LogKind>('all')
   const [picked, setPicked] = useState<Pick | null>(null)
   const zone = selection?.type === 'zone' ? zoneById.get(selection.id) : undefined
 
+  const kinds = LOG_KINDS.filter((k) => log?.some((e) => e.kind === k))
   const entries = (log ?? []).filter((e) => (kind === 'all' || e.kind === kind) && (!zone || e.zone === zone.id))
   const replay = useReplay(entries.length, `${kind} ${zone?.id} ${entries.length}`)
   const soFar = entries.slice(0, replay.shown)
@@ -133,7 +134,7 @@ export function LogPage({ selection, onSelect }: { selection: Selection | null; 
           )}
           {zone && <h2>{zoneName(zone, lang)}</h2>}
           <div className="mode-toggle" role="group" aria-label={t.log.show}>
-            {(['all', 'catch', 'skin'] as const).map((k) => (
+            {(['all', ...kinds] as const).map((k) => (
               <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
                 {k !== 'all' && <i className={`log-key ${k}`} aria-hidden="true" />}
                 {t.log.kinds[k]}
@@ -172,7 +173,7 @@ export function LogPage({ selection, onSelect }: { selection: Selection | null; 
         </p>
       </div>
       <SidePanel selection={selection} onClose={() => onSelect(null)}>
-        <LogPanel entries={soFar} zone={zone} pick={pick} onPick={setPicked} onSelect={onSelect} />
+        <LogPanel entries={soFar} kinds={kinds} zone={zone} pick={pick} onPick={setPicked} onSelect={onSelect} />
       </SidePanel>
     </>
   )

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Fish Log
-## Notes: Records what you fish up and skin, and where. Click its minimap button or type /fishlog to see it per zone.
-## Version: 1.3
+## Notes: Records what you fish up, skin, mine and pick, and where. Click its minimap button or type /fishlog to see it per zone.
+## Version: 1.4
 ## IconTexture: Interface\Icons\Trade_Fishing
 ## SavedVariables: FishLogDB
 

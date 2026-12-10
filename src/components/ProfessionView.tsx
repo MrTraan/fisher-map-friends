@@ -2,7 +2,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { zoneName } from '../i18n/names'
 import { useLang } from '../i18n/useLang'
 import { load, save } from '../lib/saved'
-import { zoneById, type Selection } from '../lib/selection'
+import { isSource, zoneById, type Selection } from '../lib/selection'
 import type { Profession } from '../professions/types'
 import { ArtMapView, type MapMode, type MapProps } from './ArtMapView'
 import { SidePanel } from './SidePanel'
@@ -29,7 +29,8 @@ export function ProfessionView({ profession, selection, skill, onSelect }: Props
   const highlighted = useMemo(() => profession.zonesForSelection(selection), [profession, selection])
   const own = t[profession.id]
   const { Legend, Panel, ZoneMap, Footnote } = profession
-  const mapZone = zoneById.get((selection?.type === 'zone' ? selection.id : selection?.type === 'beast' && selection.zone) || '')
+  const source = isSource(selection)
+  const mapZone = zoneById.get((selection?.type === 'zone' ? selection.id : source?.zone) ?? '')
   const offMap = profession.zones.filter((z) => z.continent === 'other')
 
   const mapProps: MapProps = {
@@ -49,7 +50,7 @@ export function ProfessionView({ profession, selection, skill, onSelect }: Props
           <Suspense fallback={<div className="zone-map loading" />}>
             <ZoneMap
               zone={mapZone}
-              beastId={selection?.type === 'beast' ? selection.id : undefined}
+              sourceId={source?.id}
               skill={skill}
               onSelect={onSelect}
             />

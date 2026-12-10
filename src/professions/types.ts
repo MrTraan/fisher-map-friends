@@ -5,7 +5,7 @@ import type { Strings } from '../i18n/strings'
 import type { SearchEntry } from '../lib/search'
 import type { Selection } from '../lib/selection'
 
-export type ProfessionId = 'fishing' | 'skinning'
+export type ProfessionId = 'fishing' | 'skinning' | 'mining' | 'herbalism'
 /** The app's tabs: the professions, and the player's own log. */
 export type TabId = ProfessionId | 'log'
 
@@ -30,8 +30,8 @@ export interface PanelProps {
 
 export interface ZoneMapProps {
   zone: Zone
-  /** The beast to single out, if one is picked. */
-  beastId?: number
+  /** What to single out, if something is picked: a beast, an ore vein or an herb. */
+  sourceId?: number
   skill: number | null
   /** Nothing picked goes back to the world map. */
   onSelect: (s: Selection | null) => void

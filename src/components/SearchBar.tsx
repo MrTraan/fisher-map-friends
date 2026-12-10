@@ -71,7 +71,7 @@ export function SearchBar({ profession, onSelect }: { profession: Profession; on
               onMouseEnter={() => setActive(i)}
             >
               <span className="result-label">
-                {r.kind !== 'zone' && r.kind !== 'beast' && <ItemIcon name={r.english} />}
+                {r.icon && <ItemIcon name={r.icon} />}
                 {r.label}
               </span>
               <span className="result-kind">{t.kinds[r.kind]}</span>

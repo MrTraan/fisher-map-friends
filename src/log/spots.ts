@@ -32,10 +32,11 @@ export function onContinent(e: LogEntry): [x: number, y: number] | null {
   return [rect[0] + e.x * rect[2], rect[1] + e.y * rect[3]]
 }
 
-/** Something to pick in the log: an item, or a kind of beast. */
-export type Pick = { item: number } | { npc: number }
+/** Something to pick in the log: an item, or a kind of beast, ore vein or herb. */
+export type Pick = { item: number } | { npc: number } | { node: number }
 
-export const isOf = (pick: Pick) => (e: LogEntry) => ('item' in pick ? e.items.some((i) => i.id === pick.item) : e.npc === pick.npc)
+export const isOf = (pick: Pick) => (e: LogEntry) =>
+  'item' in pick ? e.items.some((i) => i.id === pick.item) : 'npc' in pick ? e.npc === pick.npc : e.node === pick.node
 
 export interface Tally {
   pick: Pick
@@ -44,7 +45,7 @@ export interface Tally {
   count: number
 }
 
-/** What was caught, or what skinning gave, most first. */
+/** The items that entries gave, most first. */
 export function tallyItems(entries: LogEntry[]): Tally[] {
   const tally = new Map<number, Tally>()
   for (const e of entries)
@@ -53,10 +54,14 @@ export function tallyItems(entries: LogEntry[]): Tally[] {
   return [...tally.values()].sort((a, b) => b.count - a.count)
 }
 
-/** The beasts skinned, most first. */
-export function tallyBeasts(entries: LogEntry[]): Tally[] {
+/** The beasts skinned, or the veins mined, most first. */
+export function tallySources(entries: LogEntry[]): Tally[] {
   const tally = new Map<number, Tally>()
-  for (const { npc, creature } of entries)
-    if (npc !== undefined) tally.set(npc, { pick: { npc }, name: creature ?? `${npc}`, count: (tally.get(npc)?.count ?? 0) + 1 })
+  for (const { npc, creature, node, nodeName } of entries) {
+    const id = npc ?? node
+    if (id === undefined) continue
+    const pick = npc === undefined ? { node: id } : { npc: id }
+    tally.set(id, { pick, name: creature ?? nodeName ?? `${id}`, count: (tally.get(id)?.count ?? 0) + 1 })
+  }
   return [...tally.values()].sort((a, b) => b.count - a.count)
 }

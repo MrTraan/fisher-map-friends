@@ -9,21 +9,27 @@ It contains data from others, which keeps the terms below.
 
 **Data from [ForeverDB.net](https://foreverdb.net)**
 
-`src/data/skinning.ts` and `src/data/skinningPlaces.ts` are made from `Data/Gather.lua` and
-`Data/Rares.lua` of the ForeverDB addon, by `scripts/build-skinning.ts`. Copyright (C) 2026 ForeverDB.net. It is under GPL-3.0 with an
+These are made from `Data/Gather.lua` and `Data/Rares.lua` of the ForeverDB addon:
+
+- `src/data/skinning.ts` and `src/data/skinningPlaces.ts`, by `scripts/build-skinning.ts`
+- `src/data/gathering.ts`, `src/data/orePlaces.ts` and `src/data/herbPlaces.ts`, by `scripts/build-gathering.ts`
+
+Copyright (C) 2026 ForeverDB.net. It is under GPL-3.0 with an
 additional term permitted by section 7(b): anyone who reuses it must keep the line starting
 "-- Data: ForeverDB.net" (here "// Data: ForeverDB.net") and show the attribution "Data from
 ForeverDB.net (https://foreverdb.net)" with the link, where the work lists its credits.
 
 ## CMaNGOS classic-db (GPL-3.0)
 
-The Classic spawn points in ForeverDB's data, and the leather each beast gives in
-`src/data/skinning.ts`, come from the [CMaNGOS Classic database](https://github.com/cmangos/classic-db), Copyright (C) the CMaNGOS
+The Classic spawn points of beasts in ForeverDB's data, the leather each beast gives in
+`src/data/skinning.ts`, and what ore veins and herbs give in `src/data/gathering.ts`, come from the [CMaNGOS Classic database](https://github.com/cmangos/classic-db), Copyright (C) the CMaNGOS
 project and its contributors.
 
 ## pfQuest (MIT)
 
-Elite marks and most French creature names in `src/data/skinning.ts` come from
+Elite marks and most French creature names in `src/data/skinning.ts`, the French names in
+`src/data/gathering.ts`, and the Classic places in it, `src/data/orePlaces.ts` and
+`src/data/herbPlaces.ts` come from
 [pfQuest](https://github.com/shagu/pfQuest).
 
 > MIT License

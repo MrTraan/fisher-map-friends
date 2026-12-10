@@ -1,47 +1,37 @@
-import { zoneName } from '../../i18n/names'
-import { lazyPart } from '../../lib/lazyPart'
-import type { Profession, ZoneLook } from '../types'
-import { beastsIn, bestZones, knows, levelRange, search, SKINNING_ZONES, typicalSkill, zonesForSelection } from './catalog'
-import { MAX_SKILL, levelingSkill, steps } from './rules'
-import { SkinningFootnote, SkinningLegend } from './SkinningExtras'
-import { SkinningPanel } from './SkinningPanel'
-import { SKILL_TIERS, WORTH_TIERS } from './tiers'
+import { BEASTS, LEATHER } from '../../data/skinning'
+import { npcUrl } from '../../data/wowhead'
+import { makeCatalog, type Amount, type Source } from '../gathering/catalog'
+import { gatheringTab } from '../gathering/profession'
+import { levelForSkill, orangePerPoint, skillForLevel } from './rules'
 
-// Loaded when first needed: the beasts' places are a lot of data.
-const ZoneMap = lazyPart(() => import('./ZoneMap').then((m) => m.ZoneMap))
-
-export const skinning: Profession = {
-  id: 'skinning',
-  zones: SKINNING_ZONES,
-  maxSkill: MAX_SKILL,
-  zoneLook: (zone, skill, lang, t) => {
-    const look = (tier: number, locked: boolean, label: string): ZoneLook => ({
-      tier,
-      locked,
-      label,
-      description: `${zoneName(zone, lang)}, ${label}`,
-    })
-    const beasts = beastsIn(zone.id)
-    if (beasts.length === 0) return look(0, true, t.skinning.noBeasts)
-
-    const at = levelingSkill(skill)
-    if (at === null) {
-      const typical = typicalSkill(zone.id)!
-      return look(SKILL_TIERS.findLastIndex((s) => s <= typical), false, t.skinning.levels(levelRange(beasts)))
-    }
-    const worth = bestZones(at).find((r) => r.zone.id === zone.id)?.worth
-    if (worth === undefined) {
-      const needed = Math.min(...beasts.map((b) => steps(b).orange))
-      return look(0, true, at < needed ? t.needs(needed) : t.skinning.noPoints)
-    }
-    const i = WORTH_TIERS.findLastIndex((w) => worth >= w.from)
-    return look(WORTH_TIERS[i].tier, false, t.skinning.worth[WORTH_TIERS[i].id])
-  },
-  knows,
-  zonesForSelection,
-  search,
-  Legend: SkinningLegend,
-  Panel: SkinningPanel,
-  ZoneMap,
-  Footnote: SkinningFootnote,
+/** How many places a beast is known at: in Classic, or seen in WoW Forever if that is more. */
+const amount = ([classic, seen]: [number, number]): Amount => {
+  const places = Math.max(classic, seen)
+  return { places, seen: seen > 0, worth: places }
 }
+
+export const beasts: Source[] = BEASTS.map(({ skins, skinsGuessed, zones, ...beast }) => ({
+  ...beast,
+  skill: skillForLevel(beast.levels[1]), // enough whichever of its levels you meet
+  gives: skins,
+  givesGuessed: skinsGuessed,
+  zones: Object.fromEntries(Object.entries(zones).map(([id, n]) => [id, amount(n)])),
+}))
+
+export const skinning = gatheringTab({
+  id: 'skinning',
+  catalog: makeCatalog({
+    type: 'beast',
+    kind: 'beast',
+    sources: beasts,
+    items: LEATHER,
+    mainItems: ['Light Leather', 'Medium Leather', 'Heavy Leather', 'Thick Leather', 'Rugged Leather'],
+    minPercent: 1,
+  }),
+  loadPlaces: () => import('../../data/skinningPlaces'),
+  samePlace: 1.5, // beasts roam
+  spotSize: 5,
+  url: npcUrl,
+  levelForSkill,
+  orangePerPoint,
+})

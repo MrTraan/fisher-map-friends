@@ -1,17 +1,18 @@
 -- Fish Log
 --
 -- Records every fishing catch: what came up, the zone and spot, the character, your fishing
--- skill and the server time. Also every beast you skin: which creature and its level, what
--- it gave, the same details, and whether your skinning skill went up. It only reads game
--- information; it changes nothing in the game.
+-- skill and the server time. Also every beast you skin, vein you mine and herb you pick: what
+-- it was (and a beast's level), what it gave, the same details, and whether your skill went up.
+-- It only reads game information; it changes nothing in the game.
 --
 -- The log is written when you log out or type /reload, to
 --   WTF\Account\<account>\SavedVariables\FishLog.lua
 -- It is shared by every character on the account; each entry says which character made it.
--- Entries are of two kinds, "catch" (fishing) and "skin" (skinning).
+-- Entries are of four kinds: "catch" (fishing), "skin" (skinning), "mine" (mining) and "herb"
+-- (herbalism). A vein can be mined more than once; each time is an entry.
 --
--- A button on the minimap edge (drag it to move it) opens a window with your catches or
--- skinned beasts per zone; click a zone to see what they were. /fishlog opens it too;
+-- A button on the minimap edge (drag it to move it) opens a window with what you caught,
+-- skinned, mined or picked per zone; click a zone to see what it was. /fishlog opens it too;
 -- /fishlog zone prints what you caught in the current zone; /fishlog last prints the
 -- latest entry, to check that logging works.
 --
@@ -23,7 +24,6 @@
 FishLogDB = FishLogDB or {}
 
 local FISHING_SKILL_LINE = 356
-local SKINNING_SKILL_LINE = 393
 local ICON = "Interface\\Icons\\Trade_Fishing"
 local NOT_RECORDED = "Not recorded" -- entries logged before characters were recorded
 
@@ -167,7 +167,18 @@ local function countCreatures(skins)
   end
 end
 
---- All entries of a kind ("catch" or "skin"), or one character's (nil means every character).
+--- How many times each ore vein was mined, by object ID; also its name, in the game's language at the time.
+local function countNodes(mined)
+  local counts, names = {}, {}
+  for _, e in ipairs(mined) do
+    local key = e.objectID or e.object or "?"
+    counts[key] = (counts[key] or 0) + 1
+    names[key] = e.object or names[key]
+  end
+  return counts, function(key) return names[key] or (key == "?" and "Unknown vein") or ("Vein " .. key) end
+end
+
+--- All entries of a kind ("catch", "skin"...), or one character's (nil means every character).
 local function entriesOf(kind, character)
   local list = {}
   for _, e in ipairs(entries()) do
@@ -270,7 +281,7 @@ local function newEntry(kind, items)
   return e
 end
 
---- The items in the open loot window, and the GUID of the corpse they come from.
+--- The items in the open loot window, and the GUID of what they come from.
 local function readLoot()
   local items, source = {}, nil
   for slot = 1, (try(GetNumLootItems) or 0) do
@@ -296,10 +307,12 @@ local UNITS = { "target", "softinteract", "mouseover", "softenemy" }
 local MAX_SEEN = 500
 local seen, seenBefore, seenCount = {}, {}, 0 -- by GUID; when seen is full it replaces seenBefore
 
---- A creature's ID, from its GUID ("Creature-0-<server>-<instance>-<zone>-<ID>-<spawn>").
-local function npcIDOf(guid)
-  return guid and tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+--- The ID in a GUID of some sort ("<sort>-0-<server>-<instance>-<zone>-<ID>-<spawn>"), or nil
+--- if it is of another.
+local function idOf(what, guid)
+  return guid and tonumber(guid:match("^" .. what .. "%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
 end
+local function npcIDOf(guid) return idOf("Creature", guid) end
 
 --- Keeps a creature's name and level; returns its GUID, or nil if the unit is not a creature.
 local function noteUnit(unit)
@@ -329,53 +342,67 @@ local function noteUnits()
 end
 
 ---------------------------------------------------------------------------
--- Skinning casts: a loot window that opens right after one holds what was skinned
+-- Gathering casts: a loot window that opens right after one holds what was gathered
 ---------------------------------------------------------------------------
 
 local CAST_LASTS = 8 -- seconds from the cast to its loot window, at most
 local SKILL_UP_WAIT = 5 -- seconds for a skill point to arrive after the loot window
-local SKINNING_SPELLS = {
-  [8613] = true, [8617] = true, [8618] = true, [10768] = true,
-  [1240952] = true, [1240963] = true, [1240974] = true, [1240987] = true,
+-- By kind of entry: its skill, and its spells.
+local GATHERING = {
+  skin = { skillLine = 393, spells = { 8613, 8617, 8618, 10768, 1240952, 1240963, 1240974, 1240987 } },
+  mine = { skillLine = 186, spells = { 2575, 2576, 3564, 10248, 1235230, 1240951, 1240962, 1240973, 1240986 } },
+  herb = { skillLine = 182, spells = { 2366, 2368, 3570, 11993, 1235236, 1240949, 1240960, 1240971, 1240984 } },
 }
-
-local cast -- the skinning cast under way: { id, started, at, skill, skillBonus, corpse, name }
-local lastSkin, lastSkinAt -- the latest skin entry, whose skill point may still be on its way
-
-local function isSkinning(spellID)
-  spellID = readable(spellID)
-  if type(spellID) ~= "number" then return false end
-  if SKINNING_SPELLS[spellID] then return true end
-  -- Any other rank has the same name, whatever the game's language.
-  local name = C_Spell and nonEmpty((try(C_Spell.GetSpellName, spellID)))
-  return name ~= nil and name == nonEmpty((try(C_Spell.GetSpellName, 8613)))
+local kindOfSpell = {}
+for kind, g in pairs(GATHERING) do
+  for _, spellID in ipairs(g.spells) do kindOfSpell[spellID] = kind end
 end
 
---- Sets skillUp on the latest skin entry: how many points it gave.
+local cast -- the gathering cast under way: { kind, id, started, at, skill, skillBonus, corpse, name }
+local lastGain, lastGainAt -- the latest gathering entry, whose skill point may still be on its way
+
+local function spellName(spellID) return C_Spell and nonEmpty((try(C_Spell.GetSpellName, spellID))) end
+
+--- The kind of gathering a spell is, or nil.
+local function gatheringKind(spellID)
+  spellID = readable(spellID)
+  if type(spellID) ~= "number" then return nil end
+  if kindOfSpell[spellID] then return kindOfSpell[spellID] end
+  -- Any other rank has the same name, whatever the game's language.
+  local name = spellName(spellID)
+  if not name then return nil end
+  for kind, g in pairs(GATHERING) do
+    if name == spellName(g.spells[1]) then return kind end
+  end
+end
+
+--- Sets skillUp on the latest gathering entry: how many points it gave.
 local function checkSkillUp()
-  if not lastSkin or not lastSkin.skill then return end
-  if GetTime() - lastSkinAt > SKILL_UP_WAIT then
-    lastSkin = nil
+  if not lastGain or not lastGain.skill then return end
+  if GetTime() - lastGainAt > SKILL_UP_WAIT then
+    lastGain = nil
     return
   end
-  local rank = skillRank(SKINNING_SKILL_LINE)
-  if rank then lastSkin.skillUp = math.max(0, rank - lastSkin.skill) end
+  local rank = skillRank(GATHERING[lastGain.kind].skillLine)
+  if rank then lastGain.skillUp = math.max(0, rank - lastGain.skill) end
 end
 
 local function castFresh() return cast ~= nil and GetTime() - cast.at <= CAST_LASTS end
 
 --- A cast was sent (it knows its target's name) or has started.
-local function skinningCast(castID, spellID, started, name)
-  if not isSkinning(spellID) then return end
-  if not started and castFresh() and cast.started then return end -- pressed again while casting
+local function gatheringCast(castID, spellID, started, name)
+  local kind = gatheringKind(spellID)
+  if not kind then return end
+  local same = castFresh() and cast.kind == kind
+  if not started and same and cast.started then return end -- pressed again while casting
   checkSkillUp()
-  lastSkin = nil
-  if started and castFresh() and not cast.started then name = cast.name end
-  cast = { id = readable(castID), started = started, at = GetTime(), corpse = noteUnits(), name = nonEmpty(name) }
-  cast.skill, cast.skillBonus = skillRank(SKINNING_SKILL_LINE)
+  lastGain = nil
+  if started and same and not cast.started then name = cast.name end
+  cast = { kind = kind, id = readable(castID), started = started, at = GetTime(), corpse = noteUnits(), name = nonEmpty(name) }
+  cast.skill, cast.skillBonus = skillRank(GATHERING[kind].skillLine)
 end
 
-local function skinningCastFailed(castID)
+local function gatheringCastFailed(castID)
   if cast and readable(castID) == cast.id then cast = nil end
 end
 
@@ -387,8 +414,14 @@ local function newSkin(items, guid)
   e.creature = c.name or cast.name
   e.level = c.level
   if c.rank ~= "normal" then e.rank = c.rank end -- "elite", "rare"...
-  -- The skill before this skin: it can go up before the loot window opens.
-  e.skill, e.skillBonus = cast.skill, cast.skillBonus
+  return e
+end
+
+--- The same for an ore vein or herb.
+local function newNode(kind, items, guid)
+  local e = newEntry(kind, items)
+  e.objectID = idOf("GameObject", guid)
+  e.object = cast.name
   return e
 end
 
@@ -398,7 +431,7 @@ end
 
 local recorded = false -- one entry per loot window, even if the loot events fire twice
 
---- Records the open loot window if it is from fishing or skinning; true when it was.
+--- Records the open loot window if it is from fishing or gathering; true when it was.
 local function recordLoot()
   if recorded then return false end
   local fishing = try(IsFishingLoot)
@@ -411,18 +444,26 @@ local function recordLoot()
     entry = newEntry("catch", items)
     entry.skill, entry.skillBonus = skillRank(FISHING_SKILL_LINE)
   else
-    if source and not npcIDOf(source) then return false end -- a chest, or a bag
-    noteUnits()
-    local unit = source and nonEmpty((try(UnitTokenFromGUID, source)))
-    if unit then noteUnit(unit) end
-    entry = newSkin(items, source or cast.corpse or "")
-    cast, lastSkin, lastSkinAt = nil, entry, GetTime()
+    local kind = cast.kind
+    -- Anything else is a chest, a bag, or a corpse looted in the meantime.
+    if source and not idOf(kind == "skin" and "Creature" or "GameObject", source) then return false end
+    if kind == "skin" then
+      noteUnits()
+      local unit = source and nonEmpty((try(UnitTokenFromGUID, source)))
+      if unit then noteUnit(unit) end
+      entry = newSkin(items, source or cast.corpse or "")
+    else
+      entry = newNode(kind, items, source)
+    end
+    -- The skill before this: it can go up before the loot window opens.
+    entry.skill, entry.skillBonus = cast.skill, cast.skillBonus
+    cast, lastGain, lastGainAt = nil, entry, GetTime()
     checkSkillUp()
     if C_Timer then try(C_Timer.After, 2, checkSkillUp) end
   end
 
   recorded = true
-  FishLogDB.version = 5
+  FishLogDB.version = 6
   FishLogDB.build = FishLogDB.build or select(4, try(GetBuildInfo))
   FishLogDB.entries = FishLogDB.entries or {}
   table.insert(FishLogDB.entries, entry)
@@ -430,24 +471,35 @@ local function recordLoot()
 end
 
 ---------------------------------------------------------------------------
--- Window: catches or skinned beasts per zone, and what they were in one zone
+-- Window: entries of one kind per zone, and what they were in one zone
 ---------------------------------------------------------------------------
 
 local WIDTH, HEIGHT, ROW_HEIGHT = 300, 380, 18
 local LIST_WIDTH = WIDTH - 14 - 32 -- inside the scroll area, left of its scroll bar
 
 local window
+local KINDS = { "catch", "skin", "mine", "herb" } -- in the order the window's button goes through them
 -- The window's words for each kind of entry.
 local WORDS = {
   catch = {
-    other = "Show skinning", heading = "Catches per zone", column = "Catches", first = "Item",
+    name = "Fishing", label = "Catches:", heading = "Catches per zone", column = "Catches", first = "Item",
     total = "%d catches", summary = "%d catches, %d this session. Click a zone for what you caught there.",
     none = "No catches yet.", noneHere = "No catches here for this character.", count = countItems,
   },
   skin = {
-    other = "Show fishing", heading = "Beasts skinned per zone", column = "Skinned", first = "Creature (level)",
+    name = "Skinning", label = "Beasts skinned:", heading = "Beasts skinned per zone", column = "Skinned", first = "Creature (level)",
     total = "%d beasts skinned", summary = "%d beasts skinned, %d this session. Click a zone for which ones.",
     none = "No beasts skinned yet.", noneHere = "None skinned here by this character.", count = countCreatures,
+  },
+  mine = {
+    name = "Mining", label = "Times mined:", heading = "Ore mined per zone", column = "Mined", first = "Vein",
+    total = "Mined %d times", summary = "Mined %d times, %d this session. Click a zone for which veins.",
+    none = "No ore mined yet.", noneHere = "None mined here by this character.", count = countNodes,
+  },
+  herb = {
+    name = "Herbalism", label = "Herbs picked:", heading = "Herbs picked per zone", column = "Picked", first = "Item",
+    total = "%d herbs picked", summary = "%d herbs picked, %d this session. Click a zone for which ones.",
+    none = "No herbs picked yet.", noneHere = "None picked here by this character.", count = countItems,
   },
 }
 -- nil character: every character; nil zone: the zone list. zone is a zoneKey.
@@ -527,7 +579,7 @@ function refreshWindow()
   f.characterButton:SetText("Character: " .. (view.character or "All characters"))
   local words = WORDS[view.kind]
   local list = entriesOf(view.kind, view.character)
-  f.kindButton:SetText(words.other)
+  f.kindButton:SetText(words.name)
   f.countHeader:SetText(words.column)
 
   if view.zone then
@@ -570,6 +622,16 @@ function refreshWindow()
   showLines(lines)
 end
 
+--- Shows a line of text while the mouse is over a button.
+local function addTip(button, text)
+  button:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine(text, 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
 local function createWindow()
   local f = CreateFrame("Frame", "FishLogFrame", UIParent, "BackdropTemplate")
   f:SetSize(WIDTH, HEIGHT)
@@ -600,15 +662,21 @@ local function createWindow()
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -2, -2)
 
-  -- Switches between fishing and skinning.
+  -- Which kind of entry to show: click for the next one, right-click for the previous.
   local kindButton = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   kindButton:SetSize(110, 22)
   kindButton:SetPoint("TOPRIGHT", -36, -11)
-  kindButton:SetScript("OnClick", function()
-    view.kind = view.kind == "catch" and "skin" or "catch"
+  kindButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  kindButton:SetScript("OnClick", function(_, button)
+    local current = 1
+    for i, kind in ipairs(KINDS) do
+      if kind == view.kind then current = i end
+    end
+    view.kind = KINDS[(current - 1 + (button == "RightButton" and -1 or 1)) % #KINDS + 1]
     view.zone = nil
     refreshWindow()
   end)
+  addTip(kindButton, "Click for the next profession, right-click for the previous.")
   f.kindButton = kindButton
 
   -- Which character's entries to show: click for the next one, right-click for the previous.
@@ -626,12 +694,7 @@ local function createWindow()
     view.character = choices[(current - 1 + step) % #choices + 1] or nil
     refreshWindow()
   end)
-  characterButton:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:AddLine("Click for the next character, right-click for the previous.", 1, 1, 1, true)
-    GameTooltip:Show()
-  end)
-  characterButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  addTip(characterButton, "Click for the next character, right-click for the previous.")
   f.characterButton = characterButton
 
   f.heading = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -737,8 +800,7 @@ local function createMinimapButton()
     end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Fish Log")
-    line("Catches:", "catch")
-    line("Beasts skinned:", "skin")
+    for _, kind in ipairs(KINDS) do line(WORDS[kind].label, kind) end
     GameTooltip:AddLine("Click to see them per zone. Drag to move.", 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end)
@@ -775,8 +837,8 @@ local UNIT_OF_EVENT = {
   PLAYER_SOFT_ENEMY_CHANGED = "softenemy", UPDATE_MOUSEOVER_UNIT = "mouseover",
 }
 
---- The events that only matter to skinning.
-local function skinningEvent(event, ...)
+--- The events that only matter to gathering.
+local function gatheringEvent(event, ...)
   if UNIT_OF_EVENT[event] then
     noteUnit(UNIT_OF_EVENT[event])
   elseif event == "NAME_PLATE_UNIT_ADDED" then
@@ -785,16 +847,16 @@ local function skinningEvent(event, ...)
     checkSkillUp()
   elseif event == "UNIT_SPELLCAST_SENT" then
     local _, targetName, castID, spellID = ...
-    skinningCast(castID, spellID, false, targetName)
+    gatheringCast(castID, spellID, false, targetName)
   elseif event == "UNIT_SPELLCAST_START" then
     local _, castID, spellID = ...
-    skinningCast(castID, spellID, true)
+    gatheringCast(castID, spellID, true)
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, spellID = ...
-    if cast and isSkinning(spellID) then cast.at = GetTime() end
+    if cast and gatheringKind(spellID) == cast.kind then cast.at = GetTime() end
   elseif event:find("^UNIT_SPELLCAST_") then -- failed or interrupted
     local _, castID = ...
-    skinningCastFailed(castID)
+    gatheringCastFailed(castID)
   end
 end
 
@@ -825,10 +887,10 @@ frame:SetScript("OnEvent", function(_, event, ...)
     -- Saved settings (the button's position) are loaded by now.
     local ok, err = pcall(createMinimapButton)
     if not ok then say("could not add the minimap button: " .. tostring(err)) end
-    say(("%d catches and %d skinned beasts recorded so far. Click the minimap button or type /fishlog.")
-      :format(#entriesOf("catch"), #entriesOf("skin")))
+    say(("%d catches, %d beasts skinned, %d times mined and %d herbs picked so far. Click the minimap button or type /fishlog.")
+      :format(#entriesOf("catch"), #entriesOf("skin"), #entriesOf("mine"), #entriesOf("herb")))
   else
-    local ok, err = pcall(skinningEvent, event, ...)
+    local ok, err = pcall(gatheringEvent, event, ...)
     if not ok then report(err) end
   end
 end)
@@ -847,6 +909,8 @@ local function sayLast()
   local what = table.concat(items, ", ")
   if e.kind == "skin" then
     what = ("%s (ID %s), level %s, skinned for %s"):format(e.creature or "unknown creature", e.npcID or "?", e.level or "?", what)
+  elseif e.kind == "mine" or e.kind == "herb" then
+    what = ("%s (ID %s) for %s"):format(e.object or "unknown object", e.objectID or "?", what)
   end
   local skillUp = e.skillUp and e.skillUp > 0 and (" (+%d)"):format(e.skillUp) or ""
   say(("%s; %s at %s, %s; skill %s%s"):format(what, zoneName(zoneKey(e), e.zone), e.x and e.x * 100 or "?",

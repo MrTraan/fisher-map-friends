@@ -12,14 +12,12 @@
 // - pfQuest (MIT): which creatures are elite or rare in Classic, and French creature names.
 // - scripts/creature-names-fr.json: French names of creatures new in WoW Forever.
 
-import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { ZONES } from '../src/data/zones.ts'
-import { skinLoot } from './cmangos.ts'
 import { MAP_IDS } from '../src/data/mapIds.ts'
+import { openClassicDb, skinLoot } from './cmangos.ts'
+import { gatherPlaces, openForeverDB, pfQuestFile, pfQuestNames } from './sources.ts'
 
-const FOREVERDB = 'https://foreverdb.net/'
-const PFQUEST = 'https://raw.githubusercontent.com/shagu/pfQuest/104f35678ca39ab1fb78b655f815cc7016f5e0c8/db/'
 const MIN_PLACES = 3 // fewer places than this in a zone is a pet, a mount, a named creature or a stray
 const MIN_SHARE = 0.15 // a zone with less than this share of its best zone's places only touches its border
 
@@ -41,27 +39,9 @@ const NAMES: Record<number, string> = {
   263681: 'Bear',
 }
 
-async function get(url: string): Promise<string> {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
-  return res.text()
-}
-
 // ---- Creatures and their places, from ForeverDB ----
 
-const manifest: { data: { version: string; files: { path: string; url: string; sha256: string }[] } } = JSON.parse(
-  await get(`${FOREVERDB}downloads/addon-manifest.json`),
-)
-async function foreverFile(name: string) {
-  const file = manifest.data.files.find((f) => f.path === `Data/${name}.lua`)
-  if (!file) throw new Error(`ForeverDB no longer lists Data/${name}.lua`)
-  const text = await get(FOREVERDB + file.url)
-  if (createHash('sha256').update(text).digest('hex') !== file.sha256) throw new Error(`${file.url}: checksum does not match`)
-  return text
-}
-const gather = await foreverFile('Gather')
-const build = /^-- Data: ForeverDB\.net .*build ([\d.]*\d)/.exec(gather)?.[1]
-if (!build) throw new Error('Gather.lua does not start with the line expected of it')
+const foreverDB = await openForeverDB()
 
 interface Creature {
   id: number
@@ -73,42 +53,34 @@ interface Creature {
   places: Map<string, [classic: string, seen: string]>
 }
 const creatures = new Map<string, Creature>() // by ForeverDB's own key
-let mapId = 0
-for (const line of gather.split('\n')) {
+for (const line of foreverDB.gather.split('\n')) {
   // [45] = { n = "Adult Plainstrider", p = "skin", sk = 1, lv = { 6, 7 }, npc = { 2956 } },
-  let m = /^ {4}\[(\d+)\] = \{ n = "([^"]*)", p = "skin", sk = \d+, lv = \{ (\d+), (\d+) \}.*npc = \{ (\d+)/.exec(line)
-  if (m) {
-    const id = Number(m[5])
-    creatures.set(m[1], { id, name: NAMES[id] ?? m[2], levels: [Number(m[3]), Number(m[4])], zones: new Map(), places: new Map() })
-    continue
-  }
-  m = /^ {4}\[(\d+)\] = \{/.exec(line) // [1411] = { fish = 25, k = {
-  if (m) mapId = Number(m[1])
-  // [47] = { c = "<Classic places>", f = "<places seen>", ... }: four characters a place
-  m = /^ {6}\[(\d+)\] = \{ c = "([^"]*)", f = "([^"]*)"/.exec(line)
-  const creature = m && MAP_IDS[mapId] ? creatures.get(m[1]) : undefined
-  if (m && creature) {
-    creature.zones.set(MAP_IDS[mapId], [m[2].length / 4, m[3].length / 4])
-    creature.places.set(MAP_IDS[mapId], [m[2], m[3]])
-  }
+  const m = /^ {4}\[(\d+)\] = \{ n = "([^"]*)", p = "skin", sk = \d+, lv = \{ (\d+), (\d+) \}.*npc = \{ (\d+)/.exec(line)
+  if (!m) continue
+  const id = Number(m[5])
+  creatures.set(m[1], { id, name: NAMES[id] ?? m[2], levels: [Number(m[3]), Number(m[4])], zones: new Map(), places: new Map() })
+}
+for (const { map, kind, classic, seen } of gatherPlaces(foreverDB.gather)) {
+  const creature = creatures.get(kind)
+  if (!creature || !MAP_IDS[map]) continue
+  creature.zones.set(MAP_IDS[map], [classic.length / 4, seen.length / 4])
+  creature.places.set(MAP_IDS[map], [classic, seen])
 }
 
 // ---- Rank and French names ----
 
-const rares = new Set([...(await foreverFile('Rares')).matchAll(/^\[(\d+)\]="/gm)].map((m) => Number(m[1])))
+const rares = new Set([...(await foreverDB.file('Rares')).matchAll(/^\[(\d+)\]="/gm)].map((m) => Number(m[1])))
 const ranks = new Map<number, number>() // Classic: 1 elite, 2 rare elite, 3 boss, 4 rare
 {
   let id = 0
-  for (const line of (await get(`${PFQUEST}units.lua`)).split('\n')) {
+  for (const line of (await pfQuestFile('units.lua')).split('\n')) {
     let m = /^ {2}\[(\d+)\] = \{/.exec(line)
     if (m) id = Number(m[1])
     m = /^ {4}\["rnk"\] = "(\d)"/.exec(line)
     if (m) ranks.set(id, Number(m[1]))
   }
 }
-const namesFr = new Map<number, string>()
-for (const m of (await get(`${PFQUEST}frFR/units.lua`)).matchAll(/^ {2}\[(\d+)\] = "(.*)",?$/gm))
-  namesFr.set(Number(m[1]), m[2].replace(/\\(.)/g, '$1'))
+const namesFr = await pfQuestNames('frFR/units.lua')
 for (const [id, name] of Object.entries(JSON.parse(readFileSync('scripts/creature-names-fr.json', 'utf8')) as Record<string, string>))
   namesFr.set(Number(id), name)
 
@@ -130,7 +102,7 @@ const beasts = [...creatures.values()]
 
 // ---- The leather they give ----
 
-const loot = await skinLoot()
+const loot = skinLoot(await openClassicDb())
 const leather = new Map<number, string>() // the names of all the kinds
 const skins = new Map<number, { guessed: boolean; chances: [item: number, percent: number][] }>() // by creature id
 const PLAIN = /^(Ruined Leather Scraps|(Light|Medium|Heavy|Thick|Rugged) (Leather|Hide))$/
@@ -172,9 +144,7 @@ const rows = beasts.map((b) => {
 })
 
 const header = `// Generated by scripts/build-skinning.ts. Do not edit by hand.
-//
-// Data: ForeverDB.net (https://foreverdb.net), build ${build}. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
-// Data version ${manifest.data.version}. Classic spawn points in it come from CMaNGOS classic-db
+${foreverDB.header} Classic spawn points in it come from CMaNGOS classic-db
 // (GPL-3.0).`
 
 writeFileSync(
@@ -216,7 +186,7 @@ ${placeRows.join('\n')}
 )
 
 const inZone = new Set(beasts.flatMap((b) => b.zones.map(([z]) => z)))
-console.log(`wrote ${beasts.length} beasts in ${inZone.size} zones (ForeverDB ${manifest.data.version}, build ${build})`)
+console.log(`wrote ${beasts.length} beasts in ${inZone.size} zones (ForeverDB ${foreverDB.version}, build ${foreverDB.build})`)
 console.log(`names to check, maybe not English: ${beasts.filter((b) => !/^[A-Za-z' -]+$/.test(b.name)).map((b) => `${b.name} (${b.id})`).join(', ') || 'none'}`)
 console.log(`leather guessed: ${beasts.filter((b) => skins.get(b.id)!.guessed).length} beasts; ${leather.size} kinds`)
 console.log(`no French name: ${beasts.filter((b) => !namesFr.has(b.id)).map((b) => `${b.name} (${b.id})`).join(', ') || 'none'}`)

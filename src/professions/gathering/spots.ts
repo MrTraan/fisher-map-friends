@@ -1,42 +1,36 @@
-// Finds where in a zone to level skinning: the circles with the most beasts that give points.
+// Finds where in a zone to level: the circles with the most of what gives points.
 
-import { MAP_HEIGHT, MAP_WIDTH } from '../../data/mapArt'
-import type { Beast } from '../../data/types'
-import { beastsIn } from './catalog'
-import { placesIn } from './places'
+import type { Source } from './catalog'
+import type { Place } from './places'
 import { chanceAt, colourAt, type Colour } from './rules'
 
 export const SPOT_RADIUS = 45 // on the zone's map image
 const MOST = 3 // spots in a zone
-const MIN_PLACES = 5 // fewer than this is not worth a circle
-const MIN_SHARE = 0.5 // nor is a spot with less than this share of the best one's worth
+const MIN_SHARE = 0.5 // a spot with less than this share of the best one's worth is not worth a circle
 
 export interface Spot {
   /** Its middle, on the zone's map image. */
   x: number
   y: number
-  /** How many places in it have beasts of each colour. */
+  /** How many places in it have something of each colour. */
   colours: Record<Colour, number>
-  /** The beasts there, the one that should give the most points first. */
-  beasts: Beast[]
+  /** What is there, what should give the most points first. */
+  sources: Source[]
 }
 
-interface Point {
-  x: number
-  y: number
-  beast: Beast
+interface Point extends Place {
+  /** The chance that what is there gives a point. */
   worth: number
 }
 
 const worthOf = (points: Point[]) => points.reduce((sum, p) => sum + p.worth, 0)
 
-/** The best spots of a zone at some skill, best first. Elite beasts don't count: they take a group. */
-export function bestSpots(zoneId: string, skill: number): Spot[] {
-  let points = beastsIn(zoneId).flatMap((beast): Point[] => {
-    const worth = beast.elite ? 0 : chanceAt(beast, skill)
-    if (worth === 0) return []
-    return placesIn(beast.id, zoneId).map((p) => ({ x: (p.x / 100) * MAP_WIDTH, y: (p.y / 100) * MAP_HEIGHT, beast, worth }))
-  })
+/** The best spots among places at some skill, best first. Elite beasts don't count: they take a group. */
+export function bestSpots(places: Place[], skill: number, minPlaces: number): Spot[] {
+  const chance = (s: Source) => (s.elite ? 0 : chanceAt(s.skill, skill))
+  let points = places
+    .map((p): Point => ({ ...p, worth: p.found.reduce((sum, f) => sum + chance(f.source), 0) / p.found.length }))
+    .filter((p) => p.worth > 0)
   const around = (c: { x: number; y: number }) => points.filter((p) => Math.hypot(p.x - c.x, p.y - c.y) <= SPOT_RADIUS)
 
   const spots: Spot[] = []
@@ -50,19 +44,20 @@ export function bestSpots(zoneId: string, skill: number): Spot[] {
       const near = around(p)
       if (worthOf(near) > worthOf(inside)) [middle, inside] = [p, near]
     }
-    if (inside.length < MIN_PLACES || worthOf(inside) < bestWorth * MIN_SHARE) break
+    if (inside.length < minPlaces || worthOf(inside) < bestWorth * MIN_SHARE) break
     const mean = (of: (p: Point) => number) => inside.reduce((sum, p) => sum + of(p) * p.worth, 0) / worthOf(inside)
     const centre = { x: mean((p) => p.x), y: mean((p) => p.y) }
     const apart = spots.every((s) => Math.hypot(s.x - centre.x, s.y - centre.y) >= 2 * SPOT_RADIUS)
     if (apart && worthOf(around(centre)) >= worthOf(inside)) [middle, inside] = [centre, around(centre)]
 
     const colours: Spot['colours'] = { red: 0, orange: 0, yellow: 0, green: 0, grey: 0 }
-    const worths = new Map<Beast, number>()
+    const worths = new Map<Source, number>()
     for (const p of inside) {
-      colours[colourAt(p.beast, skill)]++
-      worths.set(p.beast, (worths.get(p.beast) ?? 0) + p.worth)
+      const useful = p.found.map((f) => f.source).filter((s) => chance(s) > 0).sort((a, b) => chance(b) - chance(a))
+      colours[colourAt(useful[0].skill, skill)]++
+      for (const s of useful) worths.set(s, (worths.get(s) ?? 0) + chance(s) / p.found.length)
     }
-    spots.push({ x: middle.x, y: middle.y, colours, beasts: [...worths].sort((a, b) => b[1] - a[1]).map(([b]) => b) })
+    spots.push({ x: middle.x, y: middle.y, colours, sources: [...worths].sort((a, b) => b[1] - a[1]).map(([s]) => s) })
     bestWorth ||= worthOf(inside)
     points = points.filter((p) => !inside.includes(p))
   }

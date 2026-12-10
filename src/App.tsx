@@ -59,7 +59,7 @@ export default function App() {
           <>
             <SearchBar key={profession.id} profession={profession} onSelect={setSelection} />
             <label className="skill">
-              {t[profession.id].mySkill}
+              {t.mySkill}
               <input
                 type="number"
                 min={1}

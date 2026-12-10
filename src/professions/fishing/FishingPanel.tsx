@@ -9,7 +9,7 @@ import { BarRow } from '../../components/BarRow'
 import { ItemIcon, WowheadLink } from '../../components/ItemIcon'
 import { Stats } from '../../components/Stats'
 import { ZoneLink } from '../../components/ZoneLink'
-import { zoneById, type Selection } from '../../lib/selection'
+import { zoneById, type Selection, type SourceType } from '../../lib/selection'
 import type { PanelProps } from '../types'
 import {
   containerById,
@@ -47,7 +47,7 @@ function ShareRow({ name, reports, maxPct, detail }: { name: ReactNode; reports:
       title={reports ? t.fishing.reports(reports[0], pct, lang) : t.fishing.classicOnly}
       detail={
         <>
-          {reports ? t.catches(reports[0], lang) : t.fishing.classicOnly}
+          {reports ? t.log.some.catch(reports[0], lang) : t.fishing.classicOnly}
           {reports && reports[0] < FEW_REPORTS && <span className="few"> · {t.fishing.fewReports}</span>}
           {detail && <> · {detail}</>}
         </>
@@ -363,7 +363,7 @@ function LootDetail({ name, onSelect }: { name: string; onSelect: OnSelect }) {
 }
 
 /** One of each kind of thing the panel shows, offered before anything is picked. */
-const EXAMPLES: Exclude<Selection, { type: 'beast' }>[] = [
+const EXAMPLES: Exclude<Selection, { type: SourceType }>[] = [
   { type: 'zone', id: 'stv' },
   { type: 'fish', id: 'blackmouth' },
   { type: 'container', id: 'mithril-bound-trunk' },

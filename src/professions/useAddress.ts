@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { PROFESSIONS } from '.'
-import { zoneById, type Selection } from '../lib/selection'
+import { isSource, zoneById, type Selection } from '../lib/selection'
 import type { Profession, ProfessionId, TabId } from './types'
 
 const professionById = new Map<TabId, Profession>(PROFESSIONS.map((p) => [p.id, p]))
@@ -11,7 +11,8 @@ const professionById = new Map<TabId, Profession>(PROFESSIONS.map((p) => [p.id, 
 export function addressOf(tab: TabId, sel: Selection | null): string {
   const parts: string[] = [tab]
   if (sel) parts.push(sel.type, String(sel.type === 'loot' ? sel.name : sel.id))
-  if (sel?.type === 'beast' && sel.zone) parts.push(sel.zone)
+  const zone = isSource(sel)?.zone
+  if (zone) parts.push(zone)
   return `#${parts.map(encodeURIComponent).join('/')}`
 }
 
@@ -25,6 +26,7 @@ function selectionFrom(type: string | undefined, id: string | undefined, zone: s
     case 'loot':
       return { type, name: id }
     case 'beast':
+    case 'node':
       return { type, id: Number(id), zone: zone || undefined }
     default:
       return null

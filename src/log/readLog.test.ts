@@ -29,6 +29,19 @@ test('reads a skinned beast', () => {
   expect(entry).toMatchObject({ kind: 'skin', zone: 'ashenvale', npc: 3816, creature: 'Wild Buck', items: [] })
 })
 
+test('reads ore and herbs', () => {
+  const entries = readLog(
+    log(
+      '["kind"] = "mine", ["time"] = 1, ["mapID"] = 1440, ["objectID"] = 2055, ["object"] = "Copper Vein"',
+      '["kind"] = "herb", ["time"] = 2, ["mapID"] = 1440, ["objectID"] = 999999, ["object"] = "New Herb"',
+    ),
+  )
+  expect(entries).toMatchObject([
+    { kind: 'mine', node: 1731, nodeName: 'Copper Vein' }, // another id for the same vein
+    { kind: 'herb', node: 999999, nodeName: 'New Herb' },
+  ])
+})
+
 test('finds the zone by its name, in either language, when its map was not showing', () => {
   const entries = readLog(
     log(

@@ -107,7 +107,7 @@ const lootNames = [
 ].filter((n) => !fishNames.has(n))
 
 function entries(lang: Lang): SearchEntry[] {
-  const item = (name: string) => ({ label: itemName(name, lang), english: name })
+  const item = (name: string) => ({ label: itemName(name, lang), english: name, icon: name })
   return [
     // Fish come first on a tie: "redgill" should find Raw Redgill before Bloated Redgill.
     ...FISH.map((f): SearchEntry => ({ ...item(f.name), kind: 'fish', first: true, selection: { type: 'fish', id: f.id } })),

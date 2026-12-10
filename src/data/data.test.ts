@@ -10,6 +10,9 @@ import { ZONE_POS } from './mapArt'
 import { CITY_MAP_IDS, MAP_IDS } from './mapIds'
 import { ITEM_NAMES_FR, ZONE_NAMES_FR } from './namesFr'
 import { CONTAINER_REPORTS, FISH_REPORTS } from './reports'
+import { GATHERED, HERBS, ORES } from './gathering'
+import { PLACES as HERB_PLACES } from './herbPlaces'
+import { PLACES as ORE_PLACES } from './orePlaces'
 import { BEASTS, LEATHER } from './skinning'
 import { PLACES } from './skinningPlaces'
 import { WOWHEAD } from './wowhead'
@@ -32,6 +35,7 @@ describe('every id is used once', () => {
     ['containers', ids(CONTAINERS)],
     ['pools', ids(POOLS)],
     ['beasts', ids(BEASTS)],
+    ['ores and herbs', ids([...ORES, ...HERBS])],
   ])('%s', (_, all) => {
     expect(all.filter((id, i) => all.indexOf(id) !== i)).toEqual([])
   })
@@ -42,7 +46,7 @@ describe('what is named exists', () => {
     const named = [
       ...CONTAINERS.flatMap((c) => c.zones ?? []),
       ...POOLS.flatMap((p) => p.zones),
-      ...BEASTS.flatMap((b) => Object.keys(b.zones)),
+      ...[...BEASTS, ...ORES, ...HERBS].flatMap((x) => Object.keys(x.zones)),
       ...Object.values({ ...MAP_IDS, ...CITY_MAP_IDS }),
       ...Object.keys({ ...ZONE_POS, ...ZONE_SHAPES, ...ZONE_GLOWS }),
     ]
@@ -50,6 +54,9 @@ describe('what is named exists', () => {
   })
   test('fish', () => {
     expect(missing(CONTAINERS.flatMap((c) => c.withFish ?? []), ids(FISH))).toEqual([])
+  })
+  test('what ores and herbs give', () => {
+    expect(missing([...ORES, ...HERBS].flatMap((n) => n.gives.map(([item]) => item)), Object.keys(GATHERED))).toEqual([])
   })
   test('leather', () => {
     expect(missing(BEASTS.flatMap((b) => b.skins.map(([leather]) => leather)), Object.keys(LEATHER))).toEqual([])
@@ -81,6 +88,19 @@ describe('maps', () => {
     const images = Object.keys(import.meta.glob('/public/maps/zones/*/*.webp')).map((path) => path.replace('/public/maps/zones/', ''))
     expect(missing(Object.values(MAP_IDS).flatMap((id) => [`en/${id}.webp`, `fr/${id}.webp`]), images)).toEqual([])
   })
+  test.each([
+    ['ore', ORES, ORE_PLACES],
+    ['herb', HERBS, HERB_PLACES],
+  ])('each %s has places in its zones, on the map', (_, nodes, all) => {
+    for (const n of nodes)
+      for (const [zone, [total, seen, worth]] of Object.entries(n.zones)) {
+        const places = all[n.id]?.[zone]
+        const counts = places?.map((p) => p.length / 4)
+        expect(counts, `${n.name} in ${zone}`).toEqual([total - seen, seen])
+        expect(worth, `${n.name} in ${zone}`).toBeLessThanOrEqual(total)
+        for (const d of places.join('').match(/../g) ?? []) expect(parseInt(d, 36), `${n.name} in ${zone}`).toBeLessThanOrEqual(1000)
+      }
+  })
   test('each beast has places in its zones, on the map', () => {
     for (const b of BEASTS)
       for (const [zone, counts] of Object.entries(b.zones)) {
@@ -89,6 +109,11 @@ describe('maps', () => {
         for (const n of places.join('').match(/../g) ?? []) expect(parseInt(n, 36), `${b.name} in ${zone}`).toBeLessThanOrEqual(1000)
       }
   })
+})
+
+test('every icon is there for ores, herbs and what they give', () => {
+  const items = [...Object.values(GATHERED), ...[...ORES, ...HERBS].map((n) => n.item)]
+  expect(missing(items, Object.keys(WOWHEAD))).toEqual([])
 })
 
 describe('French', () => {
@@ -101,6 +126,8 @@ describe('French', () => {
       ...CONTAINERS.flatMap((c) => [c.name, ...c.contents]),
       ...POOLS.flatMap((p) => p.loot),
       ...Object.values(LEATHER),
+      ...Object.values(GATHERED),
+      ...[...ORES, ...HERBS].map((n) => n.item),
     ]
     // One item, or else a group of them, whose name is translated by hand.
     const untranslated = items.filter((name) => (WOWHEAD[name] ? !ITEM_NAMES_FR[WOWHEAD[name][0]] : itemName(name, 'fr') === name))

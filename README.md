@@ -1,17 +1,18 @@
 # Fisher Map Friends
 
-A map of where to fish and skin in World of Warcraft Forever, in English and French:
+A map of where to fish, skin, mine and pick herbs in World of Warcraft Forever, in English and French:
 **[mrtraan.github.io/fisher-map-friends](https://mrtraan.github.io/fisher-map-friends/)**
 
 - **Fishing:** pick a zone to see what is caught there, or search for a fish, crate or item to see where to catch it.
 - **Skinning:** enter your skill to see the best zones for it and the best spots in each one. Also where each beast
   lives, and where to get each kind of leather.
-- **My log:** open the log of the Fish Log addon to see everywhere you fished and skinned. The file is read in your
-  browser and is not uploaded.
+- **Mining** and **Herbalism:** the same for ore veins and herbs.
+- **My log:** open the log of the Fish Log addon to see everywhere you fished, skinned, mined and picked herbs. The file
+  is read in your browser and is not uploaded.
 
 ## The Fish Log addon
 
-[Fish Log](tools/FishLog) records what you fish up and skin, and where.
+[Fish Log](tools/FishLog) records what you fish up, skin, mine and pick, and where.
 
 1. Copy the `tools/FishLog` folder into `World of Warcraft\_forever_\Interface\AddOns`, then restart the game.
 2. Play. `/fishlog`, or the button by the minimap, shows what you have so far.
@@ -35,7 +36,8 @@ Every push to `main` runs the lint, the tests and the build. If they pass, the s
 
 | Folder | What is in it |
 |---|---|
-| `src/professions/` | The Fishing and Skinning tabs. Each describes itself as a `Profession` (see `types.ts`). |
+| `src/professions/` | The tabs of the professions. Each describes itself as a `Profession` (see `types.ts`). |
+| `src/professions/gathering/` | What the Skinning, Mining and Herbalism tabs share, which is most of them |
 | `src/log/` | The My log tab |
 | `src/components/` | What the tabs share: the map, the search box, the side panel |
 | `src/data/` | The data, mostly generated |
@@ -49,6 +51,7 @@ Every push to `main` runs the lint, the tests and the build. If they pass, the s
 |---|---|---|
 | Where fish and crates are caught | Reports on [Wowhead](https://www.wowhead.com/forever), collected into `scripts/wowhead-fished-in.json` | `node scripts/build-reports.ts` |
 | Beasts, their places and their leather | [ForeverDB.net](https://foreverdb.net), CMaNGOS and pfQuest | `node scripts/build-skinning.ts` |
+| Ore and herbs: where they are and what they give | [ForeverDB.net](https://foreverdb.net), pfQuest and CMaNGOS | `node scripts/build-gathering.ts` |
 | Zone maps | The game's files | `node scripts/build-zone-maps.ts` |
 | French names of zones and items | The game's files | `node scripts/build-names-fr.ts` |
 | Zone highlights and outlines | The game's files, and `scripts/zone-highlights.json` from the Zone Highlight Dump addon | `node scripts/build-glows.ts`, then `node scripts/trace-glows.ts` |
@@ -67,7 +70,8 @@ node scripts/read-fishlog.ts "path/to/FishLog.lua"
 
 - Fish that are new in Forever.
 - Forever's own fishing skills, pools and crate contents: these are still Classic's.
-- Exact skinning odds: when a beast changes color and how often it gives a point are estimates.
+- Ore and herbs that are new in Forever. Where the others are is mostly known from Classic.
+- Exact odds: when a beast, vein or herb changes color and how often it gives a point are estimates.
 
 ## License
 

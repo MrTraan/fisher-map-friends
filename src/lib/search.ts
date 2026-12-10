@@ -7,8 +7,10 @@ export interface SearchEntry {
   label: string
   /** The English name, which a search in French also matches. */
   english: string
-  kind: 'fish' | 'container' | 'loot' | 'beast' | 'zone'
+  kind: 'fish' | 'container' | 'loot' | 'beast' | 'vein' | 'herb' | 'zone'
   selection: Selection
+  /** The item, by its English name, whose icon goes with it. */
+  icon?: string
   /** Listed before equally good matches. */
   first?: boolean
 }

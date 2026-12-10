@@ -69,3 +69,25 @@ export interface Beast {
   /** Zone id -> places it is known to stand in Classic, and places players saw it in WoW Forever. */
   zones: Record<string, [classic: number, seen: number]>
 }
+
+/** An ore vein or an herb. */
+export interface GatherNode {
+  /** The game's object id. */
+  id: number
+  name: string
+  nameFr: string
+  /** The English name of what it is gathered for, which has its icon. */
+  item: string
+  /** The skill it needs. */
+  skill: number
+  /** What it gives in Classic, besides itself for an herb: the item's id, and in how many of 100. */
+  gives: [item: number, percent: number][]
+  /**
+   * Zone id -> places it is known at, how many of them players saw it at in WoW Forever, and how many it has to
+   * itself: a place that several kinds of ore share counts for a part of one.
+   */
+  zones: Record<string, [places: number, seen: number, worth: number]>
+}
+
+/** Id -> zone id -> places known from Classic, places seen in WoW Forever: four base-36 digits a place. */
+export type PlacesById = Record<number, Record<string, [classic: string, seen: string]>>

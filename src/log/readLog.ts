@@ -1,5 +1,6 @@
 // Reads the Fish Log addon's saved file into what the "My log" tab shows.
 
+import { SAME_NODE } from '../data/gathering'
 import { CITY_MAP_IDS, MAP_IDS } from '../data/mapIds'
 import { ZONE_NAMES_FR } from '../data/namesFr'
 import { ZONES } from '../data/zones'
@@ -12,9 +13,13 @@ export interface LoggedItem {
   count: number
 }
 
-/** A catch or a skinned beast. The character and realm in the file are left behind. */
+/** What can be logged: a catch, a skinned beast, ore mined or an herb picked. */
+export const LOG_KINDS = ['catch', 'skin', 'mine', 'herb'] as const
+export type LogKind = (typeof LOG_KINDS)[number]
+
+/** One time something was gathered. The character and realm in the file are left behind. */
 export interface LogEntry {
-  kind: 'catch' | 'skin'
+  kind: LogKind
   /** In seconds. */
   time: number
   /** The app's zone id, or the zone's name for a place the app doesn't know. */
@@ -26,6 +31,9 @@ export interface LogEntry {
   /** The skinned creature's id, and its name in the game's language at the time. */
   npc?: number
   creature?: string
+  /** The same for an ore vein or herb. */
+  node?: number
+  nodeName?: string
 }
 
 const zoneIdByName = new Map<string, string>()
@@ -35,8 +43,8 @@ const number = (v: unknown) => (typeof v === 'number' ? v : undefined)
 const text = (v: unknown) => (typeof v === 'string' && v !== '' ? v : undefined)
 
 function readEntry(e: LuaTable): LogEntry[] {
-  const { kind } = e
-  if (kind !== 'catch' && kind !== 'skin') return [] // old versions also logged misses
+  const kind = LOG_KINDS.find((k) => k === e.kind)
+  if (!kind) return [] // old versions also logged misses
   const mapId = number(e.mapID) ?? 0
   const onMap = MAP_IDS[mapId] ?? CITY_MAP_IDS[mapId]
   const name = text(e.zone) ?? '?'
@@ -52,6 +60,8 @@ function readEntry(e: LuaTable): LogEntry[] {
   const x = number(e.x), y = number(e.y)
   if (onMap && x !== undefined && y !== undefined) [entry.x, entry.y] = [x, y]
   if (kind === 'skin') [entry.npc, entry.creature] = [number(e.npcID), text(e.creature)]
+  const node = number(e.objectID)
+  if (node !== undefined) [entry.node, entry.nodeName] = [SAME_NODE[node] ?? node, text(e.object)]
   return [entry]
 }
 

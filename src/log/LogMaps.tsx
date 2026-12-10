@@ -9,8 +9,8 @@ import { zoneName } from '../i18n/names'
 import { useLang } from '../i18n/useLang'
 import { zoneById } from '../lib/selection'
 import { logItemName } from './names'
-import type { LogEntry } from './readLog'
-import { onContinent, spotsOf, tallyBeasts, tallyItems, type LogSpot } from './spots'
+import type { LogEntry, LogKind } from './readLog'
+import { onContinent, spotsOf, tallyItems, tallySources, type LogSpot } from './spots'
 
 const NAMED = 4 // items in a spot's label
 
@@ -18,12 +18,20 @@ const zonesWithMap = new Set(Object.values(MAP_IDS))
 
 const spotKey = (s: LogSpot) => `${s.kind} ${s.x} ${s.y}`
 
-/** A circle for catches, a diamond for skinned beasts, bigger the more of them there are. */
+/** The shape of each kind, about as big as a circle of radius 1. */
+const SHAPES: Record<LogKind, string> = {
+  catch: 'M-1 0A1 1 0 1 1 1 0A1 1 0 1 1 -1 0Z', // circle
+  skin: 'M0 -1.2L1.2 0L0 1.2L-1.2 0Z', // diamond
+  mine: 'M-0.9 -0.9H0.9V0.9H-0.9Z', // square
+  herb: 'M0 -1.2L1.2 0.9H-1.2Z', // triangle
+}
+
+/** A mark for what was logged at a spot, bigger the more there is. */
 function Marker({ spot, scale, ...events }: { spot: LogSpot; scale: number; onMouseEnter?: () => void; onMouseLeave?: () => void }) {
   const r = scale * Math.min(26, 4 + 1.6 * Math.sqrt(spot.entries.length))
   return (
-    <g className={`log-spot ${spot.kind}`} transform={`translate(${spot.x} ${spot.y})`} {...events}>
-      {spot.kind === 'catch' ? <circle r={r} /> : <path d={`M0 ${-r * 1.2}L${r * 1.2} 0L0 ${r * 1.2}L${-r * 1.2} 0Z`} />}
+    <g className={`log-spot ${spot.kind}`} transform={`translate(${spot.x} ${spot.y}) scale(${r})`} {...events}>
+      <path d={SHAPES[spot.kind]} />
     </g>
   )
 }
@@ -79,8 +87,8 @@ export function LogZone({ zone, entries }: { zone: Zone; entries: LogEntry[] }) 
   const spots = spotsOf(entries, (e) => (e.x === undefined || e.y === undefined ? null : [e.x * MAP_WIDTH, e.y * MAP_HEIGHT]), 12)
   const label = spots.find((s) => spotKey(s) === hovered)
   const lines = label && [
-    label.kind === 'catch' ? t.catches(label.entries.length, lang) : t.log.skins(label.entries.length, lang),
-    ...(label.kind === 'catch' ? tallyItems(label.entries) : tallyBeasts(label.entries))
+    t.log.some[label.kind](label.entries.length, lang),
+    ...(label.kind === 'skin' || label.kind === 'mine' ? tallySources(label.entries) : tallyItems(label.entries))
       .slice(0, NAMED)
       .map((l) => `${l.count} × ${logItemName(l, lang)}`),
   ]
