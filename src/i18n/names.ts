@@ -2,12 +2,13 @@
 // names, which also serve as keys; these functions give what to show.
 
 import { CONTINENT_NAMES_FR, ITEM_NAMES_FR, ZONE_NAMES_FR } from '../data/namesFr'
-import type { Container, Continent, Fish, Pool, Zone } from '../data/types'
+import type { Beast, Container, Continent, Fish, Pool, Zone } from '../data/types'
 import { WOWHEAD } from '../data/wowhead'
 import {
   CONTAINER_KINDS_FR,
   CONTAINER_NOTES_FR,
   FISH_NOTES_FR,
+  FISHING_NOTES_FR,
   LOOT_GROUPS_FR,
   POOL_NAMES_FR,
   POOL_NOTES_FR,
@@ -35,6 +36,10 @@ export const poolName = (p: Pool, lang: Lang) => (lang === 'fr' && POOL_NAMES_FR
 export const containerKind = (c: Container, lang: Lang) => (lang === 'fr' && CONTAINER_KINDS_FR[c.kind]) || c.kind
 
 export const fishNote = (f: Fish, lang: Lang) => (lang === 'fr' && FISH_NOTES_FR[f.id]) || f.note
-export const zoneNote = (z: Zone, lang: Lang) => (lang === 'fr' && ZONE_NOTES_FR[z.id]) || z.note
+export const zoneNote = (z: Zone, lang: Lang) => z.note && ((lang === 'fr' && ZONE_NOTES_FR[z.id]) || z.note)
+/** A zone's note about fishing, or else its general note. */
+export const fishingZoneNote = (z: Zone, lang: Lang) =>
+  (z.fishing?.note && ((lang === 'fr' && FISHING_NOTES_FR[z.id]) || z.fishing.note)) || zoneNote(z, lang)
+export const beastName = (b: Beast, lang: Lang) => (lang === 'fr' && b.nameFr) || b.name
 export const containerNote = (c: Container, lang: Lang) => (lang === 'fr' && CONTAINER_NOTES_FR[c.id]) || c.note
 export const poolNote = (p: Pool, lang: Lang) => (lang === 'fr' && POOL_NOTES_FR[p.id]) || p.note

@@ -1,20 +1,24 @@
 import { useMemo, useState } from 'react'
 import { useLang } from '../i18n/useLang'
-import { search, type SearchEntry, type Selection } from '../lib/catalog'
+import type { SearchEntry } from '../lib/search'
+import type { Selection } from '../lib/selection'
+import type { Profession } from '../professions/types'
 import { ItemIcon } from './ItemIcon'
 
-export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => void }) {
+/** The search box of one profession. */
+export function SearchBar({ profession, onSelect }: { profession: Profession; onSelect: (s: Selection | null) => void }) {
   const { lang, t } = useLang()
   const kinds: Record<SearchEntry['kind'], string> = {
     fish: t.kindFish,
     container: t.kindContainer,
     loot: t.kindLoot,
+    beast: t.kindBeast,
     zone: t.kindZone,
   }
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const results = useMemo(() => search(query, lang), [query, lang])
+  const results = useMemo(() => profession.search(query, lang), [profession, query, lang])
 
   const choose = (i: number) => {
     const hit = results[i]
@@ -32,8 +36,8 @@ export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => voi
       </svg>
       <input
         type="search"
-        placeholder={t.searchPlaceholder}
-        aria-label={t.searchPlaceholder}
+        placeholder={t[profession.id].searchPlaceholder}
+        aria-label={t[profession.id].searchPlaceholder}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
@@ -63,7 +67,7 @@ export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => voi
           {results.length === 0 && <li className="none">{t.nothingFound}</li>}
           {results.map((r, i) => (
             <li
-              key={r.kind + r.label}
+              key={JSON.stringify(r.selection)}
               role="option"
               aria-selected={i === active}
               className={i === active ? 'active' : ''}
@@ -75,7 +79,7 @@ export function SearchBar({ onSelect }: { onSelect: (s: Selection | null) => voi
               onMouseEnter={() => setActive(i)}
             >
               <span className="result-label">
-                {r.kind !== 'zone' && <ItemIcon name={r.english} />}
+                {r.kind !== 'zone' && r.kind !== 'beast' && <ItemIcon name={r.english} />}
                 {r.label}
               </span>
               <span className="result-kind">{kinds[r.kind]}</span>

@@ -41,11 +41,15 @@ export const FISH_NOTES_FR: Record<string, string> = {
 
 /** Zone notes, by zone id. */
 export const ZONE_NOTES_FR: Record<string, string> = {
+  riverglades: 'Nouvelle zone de niveau 35-45, à l’est des Terres ingrates et des Steppes ardentes.',
+  zephras: 'Nouvelle zone de départ de niveau 1-12, une île volante accessible en dirigeable.',
+}
+
+/** Notes about fishing in a zone, by zone id. */
+export const FISHING_NOTES_FR: Record<string, string> = {
   azshara:
     "La Baie des tempêtes est une sous-zone plus difficile (Classic : 330 pour pêcher, 425 pour ne plus perdre de poisson). Le grand barracuda cru et le homard Pince-noire viennent de là.",
-  riverglades: 'Nouvelle zone de niveau 35-45, à l’est des Terres ingrates et des Steppes ardentes.',
   stv: "La côte sud (Le Rivage cruel, Ile aux jagueros) est plus difficile (Classic : 205 pour pêcher, 300 pour ne plus perdre de poisson).",
-  zephras: 'Nouvelle zone de départ de niveau 1-12, une île volante accessible en dirigeable.',
 }
 
 /** Container notes, by container id. */

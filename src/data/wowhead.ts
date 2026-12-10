@@ -130,3 +130,7 @@ export function wowheadUrl(name: string, lang: 'en' | 'fr' = 'en') {
   const entry = WOWHEAD[name]
   return entry ? `https://www.wowhead.com/forever${lang === 'fr' ? '/fr' : ''}/item=${entry[0]}` : null
 }
+
+/** A creature's Wowhead Forever page, in French with lang 'fr'. */
+export const npcUrl = (id: number, lang: 'en' | 'fr' = 'en') =>
+  `https://www.wowhead.com/forever${lang === 'fr' ? '/fr' : ''}/npc=${id}`

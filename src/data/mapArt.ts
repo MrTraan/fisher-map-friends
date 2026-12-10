@@ -4,6 +4,7 @@ import type { Continent } from './types'
 
 export interface ContinentArt {
   name: string
+  /** Path in public/. */
   src: string
   /** Full image size in pixels. */
   width: number
@@ -13,8 +14,8 @@ export interface ContinentArt {
 }
 
 export const CONTINENT_ART: Record<Continent, ContinentArt> = {
-  kalimdor: { name: 'Kalimdor', src: `${import.meta.env.BASE_URL}maps/kalimdor.jpg`, width: 1002, height: 668, crop: [330, 20, 390, 650] },
-  'eastern-kingdoms': { name: 'Eastern Kingdoms', src: `${import.meta.env.BASE_URL}maps/eastern-kingdoms.jpg`, width: 1002, height: 668, crop: [345, 0, 390, 650] },
+  kalimdor: { name: 'Kalimdor', src: 'maps/kalimdor.jpg', width: 1002, height: 668, crop: [330, 20, 390, 650] },
+  'eastern-kingdoms': { name: 'Eastern Kingdoms', src: 'maps/eastern-kingdoms.jpg', width: 1002, height: 668, crop: [345, 0, 390, 650] },
 }
 
 /** Marker position of each zone, in pixels of its continent image. Placed by eye. */
@@ -39,6 +40,7 @@ export const ZONE_POS: Record<string, [number, number]> = {
   ungoro: [495, 564],
   tanaris: [552, 571],
   'mount-hyjal': [526, 223],
+  shendralas: [437, 419],
 
   // Eastern Kingdoms
   tirisfal: [443, 148],
@@ -60,4 +62,8 @@ export const ZONE_POS: Record<string, [number, number]> = {
   stv: [469, 577],
   'deadwind-pass': [510, 518],
   riverglades: [603, 434],
+  badlands: [550, 404],
+  'searing-gorge': [496, 407],
+  'burning-steppes': [505, 440],
+  'blasted-lands': [538, 545],
 }
